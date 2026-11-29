@@ -1,5 +1,5 @@
 model:
-  default: "anthropic/claude-opus-5.5"
+  default: "anthropic/claude-haiku-5.5"
   provider: "openrouter"
   base_url: "https://openrouter.ai/api/v1"
 
@@ -15,3 +15,8 @@ memory:
 platform_toolsets:
   api_server: []
   whatsapp: []
+
+dashboard:
+  public_url: "https://nobuggy-hermes-painel.sow6zh.easypanel.host"
+  trusted_proxies:
+    - "10.11.0.0/16"
