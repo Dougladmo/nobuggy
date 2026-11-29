@@ -1,3 +1,4 @@
+import { EMPRESA } from '../empresa';
 import Seo from '../components/Seo';
 import { abrirPreferencias } from '../consentimento/store';
 
@@ -20,7 +21,8 @@ const PoliticasPrivacidadePage = () => {
 
         <h2>1. Quem cuida dos seus dados</h2>
         <p>
-          A NoBuggy, estúdio de IA, software e design, é a controladora dos dados tratados neste site. Para qualquer assunto
+          A NoBuggy, estúdio de IA, software e design, é a controladora dos dados tratados neste site. A razão social é{' '}
+          {EMPRESA.razaoSocial}, CNPJ {EMPRESA.cnpj}, com sede na {EMPRESA.endereco}. Para qualquer assunto
           de privacidade, fale com a gente em <a href="mailto:contato@nobuggy.com.br">contato@nobuggy.com.br</a>.
         </p>
 

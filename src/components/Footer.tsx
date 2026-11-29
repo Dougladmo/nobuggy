@@ -1,4 +1,5 @@
 import { abrirPreferencias } from '../consentimento/store';
+import { EMPRESA } from '../empresa';
 
 const Footer = () => (
   <footer className="w foot">
@@ -15,6 +16,9 @@ const Footer = () => (
       <a href="https://www.instagram.com/nobuggybelem/">@nobuggybelem</a>
     </span>
     <span>© {new Date().getFullYear()} NoBuggy. Todos os direitos reservados.</span>
+    <address className="foot-empresa">
+      {EMPRESA.razaoSocial} · CNPJ {EMPRESA.cnpj} · {EMPRESA.endereco}
+    </address>
   </footer>
 );
 

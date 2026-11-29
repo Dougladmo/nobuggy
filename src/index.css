@@ -90,3 +90,4 @@ body .cap h1,body .cap h2{font:700 clamp(2.4rem,4.8vw,4.5rem)/1 var(--titulo);le
 
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.foot-empresa{flex-basis:100%;font-style:normal;font-size:.75rem;line-height:1.5;opacity:.8}
