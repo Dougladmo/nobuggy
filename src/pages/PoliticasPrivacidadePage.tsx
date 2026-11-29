@@ -31,6 +31,15 @@ const PoliticasPrivacidadePage = () => {
             enviar o formulário.
           </li>
           <li>
+            <strong>Conversa com o assistente:</strong> o que você escrever no chat do site. Usamos a conversa só para responder na hora
+            e não guardamos o histórico. Se você pedir para enviar a mensagem montada pelo assistente, ela chega até nós como um contato
+            comum.
+          </li>
+          <li>
+            <strong>Controle de abuso:</strong> para limitar o número de mensagens e envios, guardamos uma versão embaralhada (hash) do
+            seu endereço IP, que não permite voltar ao IP, por até um dia.
+          </li>
+          <li>
             <strong>Escolha de cookies:</strong> as categorias que você aceitou ou recusou e a data da escolha, guardadas no seu próprio
             navegador.
           </li>
@@ -97,6 +106,13 @@ const PoliticasPrivacidadePage = () => {
           <li>
             <strong>EmailJS:</strong> leva a mensagem do formulário de contato até o nosso e-mail.
           </li>
+          <li>
+            <strong>Anthropic:</strong> fornece a inteligência artificial do assistente. Recebe a conversa para gerar a resposta, sem o seu
+            IP e sem dados que você não escreveu.
+          </li>
+          <li>
+            <strong>Upstash:</strong> guarda o contador temporário do controle de abuso, só com o IP embaralhado.
+          </li>
         </ul>
         <p>
           Alguns desses fornecedores processam dados fora do Brasil. Nesses casos, a transferência segue o que a LGPD permite e as
@@ -106,6 +122,8 @@ const PoliticasPrivacidadePage = () => {
         <h2>6. Por quanto tempo guardamos</h2>
         <ul>
           <li>Mensagens do formulário: pelo tempo da conversa e do projeto que vier dela, ou até você pedir a exclusão.</li>
+          <li>Conversa com o assistente: não fica guardada por nós depois da resposta.</li>
+          <li>Contador do controle de abuso: até um dia.</li>
           <li>Escolha de cookies: fica no seu navegador até você mudar a escolha ou limpar os dados do site.</li>
           <li>Estatísticas e desempenho: ficam agregadas na Vercel, pelo prazo de retenção do plano em uso.</li>
         </ul>

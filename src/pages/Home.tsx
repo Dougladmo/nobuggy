@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import emailjs from '@emailjs/browser';
 import corpo from '../home/corpo.html?raw';
 import baseUrl from '../home/base.js?url';
 import filmeUrl from '../home/filme.js?url';
 import figurasUrl from '../home/figuras.js?url';
 import Seo from '../components/Seo';
+import { enviarContato, iniciarContato, iniciarModo } from '../home/contato';
 import '../home/home.css';
 
 const SCRIPTS = [
@@ -32,8 +32,9 @@ const DICAS = {
 };
 
 const RESPOSTA = {
-  enviado: 'Mensagem enviada. A gente responde em breve.',
-  erro: 'Não foi possível enviar agora. Tente de novo ou fale com a gente no Instagram.',
+  enviado: 'Mensagem enviada. A equipe responde em até um dia útil.',
+  limite: 'Muitos envios em pouco tempo. Tente de novo em alguns minutos ou chame a gente no WhatsApp.',
+  erro: 'Não foi possível enviar agora. Tente de novo ou chame a gente no WhatsApp.',
 };
 
 type Estado = keyof typeof DICAS;
@@ -68,26 +69,17 @@ const enviar = (form: HTMLFormElement, saida: HTMLOutputElement, visual: HTMLEle
     email: valor(form, 'email'),
     assunto: valor(form, 'assunto'),
     mensagem: valor(form, 'msg'),
+    site: valor(form, 'site'),
   };
-  emailjs
-    .send('service_x4ku9gh', 'template_anjjjpq', dados, 'knyaUvJ_eCpgcJXpX')
-    .then(
-      () => {
-        form.reset();
-        marcar(form, visual, 'enviado');
-        saida.textContent = RESPOSTA.enviado;
-      },
-      () => {
-        marcar(form, visual, 'erro');
-        saida.textContent = RESPOSTA.erro;
-      },
-    )
-    .finally(() => {
-      if (botao) {
-        botao.disabled = false;
-        botao.textContent = 'Enviar';
-      }
-    });
+  enviarContato(dados).then((status) => {
+    if (botao) {
+      botao.disabled = false;
+      botao.textContent = 'Enviar';
+    }
+    if (status === 200) form.reset();
+    marcar(form, visual, status === 200 ? 'enviado' : 'erro');
+    saida.textContent = status === 200 ? RESPOSTA.enviado : status === 429 ? RESPOSTA.limite : RESPOSTA.erro;
+  });
 };
 
 const iniciar = () => {
@@ -98,6 +90,8 @@ const iniciar = () => {
     if (module) s.type = 'module';
     document.body.appendChild(s);
   });
+  iniciarModo();
+  iniciarContato();
   const form = document.getElementById('f');
   const saida = document.getElementById('out');
   const visual = document.getElementById('cv');
