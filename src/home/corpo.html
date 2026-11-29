@@ -146,12 +146,35 @@
 <hr class="rule">
 <section class="sec w" id="contato">
   <div class="contact">
-    <div class="sec-head"><span class="mono">Contato</span><h2>O próximo passo é seu.</h2><p class="lede">Conte o que você quer construir ou o que está travando. A resposta vem com um caminho, um prazo e um preço.</p></div>
+    <div class="contato-lado">
+      <div class="sec-head"><span class="mono">Contato</span><h2>O próximo passo é seu.</h2><p class="lede">Conte o que você quer construir ou o que está travando. A resposta vem com um caminho, um prazo e um preço.</p></div>
+      <div class="cv" id="cv">
+        <svg class="cv-svg" viewBox="-8 -8 42 42" aria-hidden="true">
+          <circle class="cv-onda" cx="13" cy="13" r="13" style="--c:var(--violet)"/>
+          <circle class="cv-onda" cx="13" cy="13" r="13" style="--c:var(--orange)"/>
+          <g class="cv-g">
+            <rect data-p="nome" x="0" y="0" width="14" height="10" style="--c:var(--blue)"/>
+            <rect data-p="email" x="16" y="0" width="10" height="14" style="--c:var(--violet)"/>
+            <rect data-p="assunto" x="0" y="12" width="10" height="14" style="--c:var(--pink)"/>
+            <rect data-p="msg" x="12" y="16" width="14" height="10" style="--c:var(--orange)"/>
+          </g>
+        </svg>
+        <div class="cv-info">
+          <ul class="cv-leg" aria-hidden="true">
+            <li data-p="nome" style="--c:var(--blue)">Nome</li>
+            <li data-p="email" style="--c:var(--violet)">E-mail</li>
+            <li data-p="assunto" style="--c:var(--pink)">Assunto</li>
+            <li data-p="msg" style="--c:var(--orange)">Mensagem</li>
+          </ul>
+          <p class="cv-status" id="cv-status"></p>
+        </div>
+      </div>
+    </div>
     <form id="f">
-      <label for="nome">Nome<input id="nome" required autocomplete="name"></label>
-      <label for="email">E-mail<input id="email" type="email" required autocomplete="email"></label>
-      <label for="assunto">Assunto<input id="assunto"></label>
-      <label for="msg">Mensagem<textarea id="msg" rows="4" required></textarea></label>
+      <label for="nome" style="--c:var(--blue)">Nome<input id="nome" required autocomplete="name"></label>
+      <label for="email" style="--c:var(--violet)">E-mail<input id="email" type="email" required autocomplete="email"></label>
+      <label for="assunto" style="--c:var(--pink)">Assunto<input id="assunto"></label>
+      <label for="msg" style="--c:var(--orange)">Mensagem<textarea id="msg" rows="5" required></textarea></label>
       <button class="btn pri" type="submit" style="justify-self:start">Enviar</button>
       <output id="out" for="nome email msg"></output>
     </form>

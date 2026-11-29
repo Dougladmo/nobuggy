@@ -20,10 +20,44 @@ const valor = (form: HTMLFormElement, nome: string) => {
   return campo instanceof HTMLInputElement || campo instanceof HTMLTextAreaElement ? campo.value : '';
 };
 
-const enviar = (form: HTMLFormElement, saida: HTMLOutputElement) => {
+const CAMPOS = ['nome', 'email', 'assunto', 'msg'];
+
+const STATUS = {
+  vazio: '',
+  parcial: 'Continue: falta pouco para o catavento girar.',
+  pronto: 'Tudo certo. É só enviar.',
+  enviando: 'Enviando a sua mensagem...',
+  enviado: 'Mensagem enviada. A gente responde em breve.',
+  erro: 'Não foi possível enviar agora. Tente de novo ou fale com a gente no Instagram.',
+};
+
+type Estado = keyof typeof STATUS;
+
+const marcar = (form: HTMLFormElement, visual: HTMLElement, estado?: Estado) => {
+  const preenchidos = CAMPOS.filter((nome) => {
+    const campo = form.elements.namedItem(nome);
+    const ok =
+      (campo instanceof HTMLInputElement || campo instanceof HTMLTextAreaElement) &&
+      campo.value.trim() !== '' &&
+      campo.checkValidity();
+    if (campo instanceof HTMLElement) campo.closest('label')?.classList.toggle('ok', ok);
+    visual.querySelectorAll(`[data-p="${nome}"]`).forEach((el) => el.classList.toggle('on', ok));
+    return ok;
+  });
+  const atual = estado ?? (form.checkValidity() ? 'pronto' : preenchidos.length ? 'parcial' : 'vazio');
+  visual.dataset.estado = atual;
+  const status = visual.querySelector('.cv-status');
+  if (status) status.textContent = STATUS[atual];
+};
+
+const enviar = (form: HTMLFormElement, saida: HTMLOutputElement, visual: HTMLElement) => {
   const botao = form.querySelector('button');
-  if (botao) botao.disabled = true;
-  saida.textContent = 'Enviando...';
+  if (botao) {
+    botao.disabled = true;
+    botao.textContent = 'Enviando...';
+  }
+  saida.textContent = '';
+  marcar(form, visual, 'enviando');
   const dados = {
     nome: valor(form, 'nome'),
     email: valor(form, 'email'),
@@ -34,15 +68,20 @@ const enviar = (form: HTMLFormElement, saida: HTMLOutputElement) => {
     .send('service_x4ku9gh', 'template_anjjjpq', dados, 'knyaUvJ_eCpgcJXpX')
     .then(
       () => {
+        marcar(form, visual, 'enviado');
         form.reset();
-        saida.textContent = 'Mensagem enviada. A gente responde em breve.';
+        saida.textContent = STATUS.enviado;
       },
       () => {
-        saida.textContent = 'Não foi possível enviar agora. Tente de novo ou fale com a gente no Instagram.';
+        marcar(form, visual, 'erro');
+        saida.textContent = STATUS.erro;
       },
     )
     .finally(() => {
-      if (botao) botao.disabled = false;
+      if (botao) {
+        botao.disabled = false;
+        botao.textContent = 'Enviar';
+      }
     });
 };
 
@@ -56,10 +95,15 @@ const iniciar = () => {
   });
   const form = document.getElementById('f');
   const saida = document.getElementById('out');
-  if (form instanceof HTMLFormElement && saida instanceof HTMLOutputElement) {
+  const visual = document.getElementById('cv');
+  if (form instanceof HTMLFormElement && saida instanceof HTMLOutputElement && visual instanceof HTMLElement) {
+    form.addEventListener('input', () => {
+      saida.textContent = '';
+      marcar(form, visual);
+    });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      enviar(form, saida);
+      enviar(form, saida, visual);
     });
   }
 };

@@ -29,11 +29,43 @@
 .team p{font-size:.92rem;color:var(--mute)}
 .team .mono{color:var(--text);text-transform:none;letter-spacing:.02em}
 
-.contact{display:grid;gap:40px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.contact{display:grid;gap:40px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));align-items:start}
 .contact form{display:grid;gap:14px}
 .contact label{display:grid;gap:6px;font:500 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .contact input,.contact textarea{font:400 1rem var(--body);color:var(--text);background:var(--ink2);border:1px solid var(--line);border-radius:2px;padding:13px 14px;width:100%}
-.contact input:focus,.contact textarea:focus{border-color:var(--violet);outline:none}
+.contact input,.contact textarea{transition:border-color .2s,box-shadow .2s}
+.contact label{transition:color .2s}
+.contact label:focus-within{color:var(--c)}
+.contact input:focus,.contact textarea:focus{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);outline:none}
+.contact label.ok{color:var(--text)}
+.contact label.ok input,.contact label.ok textarea{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+.contact button:disabled{cursor:progress;opacity:.85}
+.contato-lado{display:grid;gap:clamp(32px,5vw,56px);align-content:start}
+.cv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px clamp(20px,3vw,36px);align-items:center}
+.cv-svg{width:clamp(200px,24vw,300px);height:auto;overflow:visible}
+.cv-g{transform-box:fill-box;transform-origin:center;animation:cv-flutua 6s ease-in-out infinite}
+.cv-svg rect{fill:transparent;stroke:var(--c);stroke-width:.4;transform-box:fill-box;transform-origin:center;transform:scale(.84);transition:fill .45s,transform .45s cubic-bezier(.2,.9,.2,1.3),filter .45s}
+.cv-svg rect.on,.cv[data-estado="enviando"] rect,.cv[data-estado="enviado"] rect{fill:var(--c);transform:scale(1);filter:drop-shadow(0 0 2.5px var(--c))}
+.cv-onda{fill:none;stroke:var(--c);stroke-width:.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.cv[data-estado="pronto"] .cv-g{animation:cv-gira 8s linear infinite}
+.cv[data-estado="enviando"] .cv-g{animation:cv-gira .7s linear infinite}
+.cv[data-estado="enviado"] .cv-g{animation:cv-pop 1s cubic-bezier(.2,.9,.2,1.2)}
+.cv[data-estado="enviado"] .cv-onda{animation:cv-onda 1.2s ease-out forwards}
+.cv[data-estado="enviado"] .cv-onda+.cv-onda{animation-delay:.25s}
+.cv[data-estado="erro"] .cv-g{animation:cv-treme .45s}
+.cv-info{display:grid;gap:16px}
+.cv-leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,max-content);gap:10px 22px}
+.cv-leg li{display:flex;align-items:center;gap:9px;font:500 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);transition:color .3s}
+.cv-leg li::before{content:"";width:9px;height:9px;border:1px solid var(--c);transition:background .3s}
+.cv-leg li.on{color:var(--text)}
+.cv-leg li.on::before{background:var(--c)}
+.cv-status{margin:0;font-size:.95rem;color:var(--text);min-height:3em}
+@keyframes cv-flutua{50%{transform:translateY(-.8px) rotate(-4deg)}}
+@keyframes cv-gira{to{transform:rotate(360deg)}}
+@keyframes cv-pop{0%{transform:rotate(0) scale(1)}45%{transform:rotate(220deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes cv-onda{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+@keyframes cv-treme{20%,60%{transform:translateX(-1.5px)}40%,80%{transform:translateX(1.5px)}}
+@media (max-width:560px){.cv-svg{width:148px}.cv-info{display:contents}.cv-leg{grid-template-columns:1fr;gap:10px}.cv-status{grid-column:1/-1;min-height:0}}
 .contact output{font-size:.9rem;color:var(--mute);min-height:1.5em}
 .skills{list-style:none;margin:48px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .skills li{display:inline-flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid var(--line);font:500 .74rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
