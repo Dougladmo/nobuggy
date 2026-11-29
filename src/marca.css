@@ -1,0 +1,57 @@
+/* Layout: fundo noite, uma faixa de espectro pontilhado por página, grade de 12 colunas com textos à esquerda. */
+:root{
+  color-scheme:dark;
+  --ink:#07060b; --ink2:#100e18; --ink3:#191624; --line:#2b2738;
+  --text:#f4f1f8; --mute:#a59db6;
+  --blue:#3d63f0; --violet:#7a35e8; --pink:#ea2c84; --orange:#f77a3f;
+  --spec:linear-gradient(90deg,var(--blue),var(--violet),var(--pink),var(--orange));
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif;
+  --body:"Manrope","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --logo:"Comfortaa","Manrope",sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--text);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{max-width:1120px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.02;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,7vw,5.4rem)}
+h2{font-size:clamp(1.9rem,4.2vw,3.2rem)}
+h3{font-size:1.3rem;line-height:1.2;letter-spacing:-.01em}
+p{margin:0;max-width:62ch}
+.lede{font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--mute)}
+.mono{font:500 .74rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+code{font:.88em var(--mono);color:var(--text)}
+.spec-text{background:var(--spec);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px;flex-wrap:wrap}
+.logo .px{width:.9em;height:.9em}
+.logo{display:inline-flex;align-items:center;gap:.4em;font:700 1.45rem/1 var(--logo);letter-spacing:-.01em;text-decoration:none}
+.px{width:15px;height:15px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect fill='%233D63F0' x='0' y='0' width='14' height='10'/%3E%3Crect fill='%237A35E8' x='16' y='0' width='10' height='14'/%3E%3Crect fill='%23EA2C84' x='0' y='12' width='10' height='14'/%3E%3Crect fill='%23F77A3F' x='12' y='16' width='14' height='10'/%3E%3C/svg%3E") center/contain no-repeat}
+.nav{display:flex;gap:22px;flex-wrap:wrap}
+.foot a{color:inherit}
+@media (max-width:720px){.nav{order:3;width:100%;gap:16px}}
+.nav a{font:500 .9rem var(--body);color:var(--mute);text-decoration:none}
+.nav a:hover,.nav a:focus-visible{color:var(--text)}
+.tag{border:1px solid var(--line);padding:6px 10px}
+
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 .95rem var(--body);padding:13px 20px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;cursor:pointer;border-radius:2px;transition:border-color .2s,transform .2s}
+.btn:hover{border-color:var(--text);transform:translateY(-1px)}
+.btn.pri{background:var(--text);color:var(--ink);border-color:var(--text);box-shadow:0 3px 0 0 var(--pink)}
+.btn.pri:hover{box-shadow:0 5px 0 0 var(--orange)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+
+.cta{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center}
+.sec{padding-block:clamp(56px,9vw,112px)}
+.sec-head{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,48px)}
+.rule{height:3px;background:var(--spec);border:0;margin:0}
+.grid{display:grid;gap:20px}
+.card{background:var(--ink2);border:1px solid var(--line);padding:24px;min-width:0}
+
+.ficha{border-top:1px solid var(--line);padding-block:36px 56px}
+.ficha h2{font:500 .74rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:16px}
+.ficha ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.ficha li{font-size:.9rem;color:var(--mute)}
+.ficha b{color:var(--text);font-weight:600}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:24px;border-top:1px solid var(--line);color:var(--mute);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

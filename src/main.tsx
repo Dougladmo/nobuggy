@@ -1,45 +1,36 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App.jsx';
-
-import Home from './pages/Home.js';
-
-import ErrorPage from './pages/ErrorPage.js';
-import './index.css';
-
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import PoliticasPrivacidadePage from './pages/PoliticasPrivacidadePage.js';
-import TermosDeUsoPage from './pages/TermosDeUsoPage.js';
-
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
+import App from './App';
+import Home from './pages/Home';
+import ErrorPage from './pages/ErrorPage';
+import PoliticasPrivacidadePage from './pages/PoliticasPrivacidadePage';
+import TermosDeUsoPage from './pages/TermosDeUsoPage';
+import './index.css';
 
 const router = createBrowserRouter([
   {
-    path: "/",
+    path: '/',
     element: <App />,
     errorElement: <ErrorPage />,
     children: [
-      {
-        index: true,
-        element: <Home />,
-      },
-      {
-        path: "/",
-        element: <Home />,
-      },
-      {
-        path: "/politica-privacidade",
-        element: <PoliticasPrivacidadePage />,
-      },
-      {
-        path: "/termos-uso",
-        element: <TermosDeUsoPage />,
-      },
+      { index: true, element: <Home /> },
+      { path: 'politica-privacidade', element: <PoliticasPrivacidadePage /> },
+      { path: 'termos-uso', element: <TermosDeUsoPage /> },
     ],
   },
 ]);
 
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  <React.StrictMode>
-    <RouterProvider router={router} />
-  </React.StrictMode>,
-);
+const raiz = document.getElementById('root');
+
+if (raiz) {
+  ReactDOM.createRoot(raiz).render(
+    <React.StrictMode>
+      <RouterProvider router={router} />
+      <Analytics />
+      <SpeedInsights />
+    </React.StrictMode>,
+  );
+}
