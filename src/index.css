@@ -77,3 +77,4 @@ section[id]{scroll-margin-top:72px}
   .ck-mais{grid-column:1/-1;order:1}
   .ck .btn{padding:12px 10px;font-size:.84rem;white-space:nowrap}
 }
+.legal-texto .foot-link{color:var(--text);text-decoration-color:var(--pink)}
