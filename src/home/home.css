@@ -47,9 +47,9 @@
 .cv-svg rect{fill:transparent;stroke:var(--c);stroke-width:.4;transform-box:fill-box;transform-origin:center;transform:scale(.84);transition:fill .45s,transform .45s cubic-bezier(.2,.9,.2,1.3),filter .45s}
 .cv-svg rect.on,.cv[data-estado="enviando"] rect,.cv[data-estado="enviado"] rect{fill:var(--c);transform:scale(1);filter:drop-shadow(0 0 2.5px var(--c))}
 .cv-onda{fill:none;stroke:var(--c);stroke-width:.5;opacity:0;transform-box:fill-box;transform-origin:center}
-.cv[data-estado="pronto"] .cv-g{animation:cv-gira 8s linear infinite}
-.cv[data-estado="enviando"] .cv-g{animation:cv-gira .7s linear infinite}
-.cv[data-estado="enviado"] .cv-g{animation:cv-pop 1s cubic-bezier(.2,.9,.2,1.2)}
+.cv[data-estado="pronto"] rect{animation:cv-abre 2.4s var(--d) ease-in-out infinite}
+.cv[data-estado="enviando"] rect{animation:cv-abre .8s calc(var(--d) / 3) ease-in-out infinite}
+.cv[data-estado="enviado"] rect{animation:cv-pop .9s cubic-bezier(.2,.9,.2,1.2)}
 .cv[data-estado="enviado"] .cv-onda{animation:cv-onda 1.2s ease-out forwards}
 .cv[data-estado="enviado"] .cv-onda+.cv-onda{animation-delay:.25s}
 .cv[data-estado="erro"] .cv-g{animation:cv-treme .45s}
@@ -60,11 +60,11 @@
 .cv-leg li.on{color:var(--text)}
 .cv-leg li.on::before{background:var(--c)}
 .cv-status{margin:0;font-size:.95rem;color:var(--text);min-height:3em}
-@keyframes cv-flutua{50%{transform:translateY(-.8px) rotate(-4deg)}}
-@keyframes cv-gira{to{transform:rotate(360deg)}}
-@keyframes cv-pop{0%{transform:rotate(0) scale(1)}45%{transform:rotate(220deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
-@keyframes cv-onda{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.5);opacity:0}}
-@keyframes cv-treme{20%,60%{transform:translateX(-1.5px)}40%,80%{transform:translateX(1.5px)}}
+@keyframes cv-flutua{50%{transform:translateY(-.6px)}}
+@keyframes cv-abre{0%,55%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(var(--dx),var(--dy)) scale(1)}}
+@keyframes cv-pop{0%{transform:scale(1)}40%{transform:translate(calc(var(--dx) * 1.8),calc(var(--dy) * 1.8)) scale(1.06)}100%{transform:translate(0,0) scale(1)}}
+@keyframes cv-onda{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.2);opacity:0}}
+@keyframes cv-treme{20%,60%{transform:translateX(-1px)}40%,80%{transform:translateX(1px)}}
 @media (max-width:560px){.cv-svg{width:112px}.cv-info{display:contents}.cv-leg{grid-template-columns:1fr;gap:10px}.cv-status{grid-column:1/-1;min-height:0}}
 .contact output{font-size:.9rem;color:var(--mute);min-height:1.5em}
 .skills{list-style:none;margin:48px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
@@ -78,11 +78,11 @@
 .pf::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
 .pf::after{content:"";position:absolute;z-index:-1;right:-20%;top:-60%;width:70%;aspect-ratio:1;background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,transparent),transparent 65%)}
 .pf .mono{color:var(--c)}
-.pf-big{display:block;font:800 clamp(2.6rem,5vw,3.8rem)/.95 var(--display);letter-spacing:-.03em;color:var(--c)}
+.pf-big{display:block;font:700 clamp(1.35rem,2.4vw,2rem)/1 var(--titulo,var(--display));letter-spacing:-.03em;color:var(--c)}
 .pf-big i{font-style:normal;color:var(--text);opacity:.45}
 .pf p{margin:0;color:var(--mute);font-size:.95rem}
 .pf-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(24px,5vw,64px)}
-.pf-hero .pf-big{font-size:clamp(3.4rem,9vw,6.6rem);margin:12px 0 16px}
+.pf-hero .pf-big{font-size:clamp(1.75rem,3.6vw,2.9rem);margin:12px 0 16px}
 .pf-cmp{display:grid;gap:12px}
 .pf-row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:14px}
 .pf-row .mono{color:var(--mute)}
@@ -95,7 +95,7 @@
 .pf-ganho strong{color:var(--c)}
 .pf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .pf-cta{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:12px;padding-top:28px;border-top:1px solid var(--line)}
-.pf-cta p{margin:0;font:700 clamp(1.3rem,2.6vw,1.8rem)/1.15 var(--display);letter-spacing:-.01em}
+.pf-cta p{margin:0;font:600 clamp(1.1rem,1.8vw,1.4rem)/1.2 var(--titulo,var(--display));letter-spacing:-.02em}
 @keyframes pf-cresce{from{width:0}}
 @supports (animation-timeline:view()){.pf-bar::before{animation:pf-cresce linear both;animation-timeline:view();animation-range:entry 0% cover 35%}}
 @media (prefers-reduced-motion:reduce){.pf-bar::before{animation:none}}

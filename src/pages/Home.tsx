@@ -123,8 +123,8 @@ const Home = () => {
   return (
     <>
       <Seo
-        titulo="NoBuggy · Estúdio de IA, software e design em Belém"
-        descricao="Estúdio de IA, software e design em Belém. Agentes de IA, sistemas web, apps, infraestrutura em cloud e virtualização imobiliária, do processo travado ao sistema em produção."
+        titulo="NoBuggy · Estúdio de IA, software e design"
+        descricao="Estúdio de IA, software e design. Agentes de IA, sistemas web, apps, infraestrutura em cloud e virtualização imobiliária, do processo travado ao sistema em produção."
         caminho="/"
       />
       <div dangerouslySetInnerHTML={{ __html: corpo }} />

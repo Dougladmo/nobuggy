@@ -1,4 +1,5 @@
 @import './marca.css';
+:root{--titulo:"Unbounded",var(--display)}
 
 body{margin:0}
 [hidden]{display:none!important}
@@ -79,11 +80,13 @@ section[id]{scroll-margin-top:72px}
 }
 .legal-texto .foot-link{color:var(--text);text-decoration-color:var(--pink)}
 
-h1,h2,.proofs-head h3{font-weight:800;font-variation-settings:"opsz" 96;letter-spacing:-.035em;line-height:.95}
-h2{font-size:clamp(2.2rem,5.2vw,4.2rem)}
-.proofs-head h3{font-size:clamp(2.4rem,5.6vw,4.6rem)}
-.legal h1{letter-spacing:-.04em}
-.legal-texto h2{font-weight:700;letter-spacing:-.02em;line-height:1.1}
+h1,h2,.proofs-head h3{font-family:var(--titulo);font-weight:700;letter-spacing:-.035em;line-height:1.02}
+h2,.proofs-head h3{font-size:clamp(1.45rem,3.4vw,3rem)}
+.legal h1,.erro h1{font-size:clamp(2rem,4.2vw,3.25rem)}
+.legal-texto h2{font-size:clamp(1.15rem,2vw,1.45rem);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.ck h2{font-family:var(--display)}
+body .cap h1,body .cap h2{font:700 clamp(2.4rem,4.8vw,4.5rem)/1 var(--titulo);letter-spacing:-.045em}
+@media (max-width:640px){body .cap h1,body .cap h2{font-size:clamp(1.85rem,9.4vw,2.6rem)}}
 
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

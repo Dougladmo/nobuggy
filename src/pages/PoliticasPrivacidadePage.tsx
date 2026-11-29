@@ -20,7 +20,7 @@ const PoliticasPrivacidadePage = () => {
 
         <h2>1. Quem cuida dos seus dados</h2>
         <p>
-          A NoBuggy, estúdio de IA, software e design em Belém, Pará, é a controladora dos dados tratados neste site. Para qualquer assunto
+          A NoBuggy, estúdio de IA, software e design, é a controladora dos dados tratados neste site. Para qualquer assunto
           de privacidade, fale com a gente em <a href="mailto:contato@nobuggy.com.br">contato@nobuggy.com.br</a>.
         </p>
 
