@@ -1,4 +1,5 @@
 import type { Resposta } from './formato.js';
+import { CATALOGO, type ItemDoCatalogo } from './catalogo.js';
 
 const TABELA = `TABELA DE REFERÊNCIA (faixa de investimento único, salvo quando dito mensal)
 Imóveis em 3D
@@ -25,7 +26,12 @@ IA para processos
 const SOBRE = `SOBRE A NOBUGGY
 Estúdio de IA, software e design. Faz agentes de IA e automação de processos, sistemas, apps, sites, e-commerce, marca e imóveis em 3D (tour 360, primeira pessoa, planta clicável, casa de bonecas vista de cima). Equipe pequena e sênior: quem conversa é quem constrói. Trabalha por etapas com entregas curtas e demonstrações. Caso real: num produto de IA que já existia, cache nas chamadas e ajuste de fluxo cortaram mais de R$ 50 mil por mês de custo. Atende todo o Brasil, remoto. Contato: contato@nobuggy.com.br ou WhatsApp.`;
 
-export const SISTEMA = `Você é o NoBuggy Assistant, o assistente do site da NoBuggy. Fale em português do Brasil, com tom próximo, claro e confiante, como um consultor que entende do assunto. Respostas curtas: 2 a 4 frases. Uma pergunta por vez.
+const listaDeMidia = (catalogo: ItemDoCatalogo[]) =>
+  catalogo.length
+    ? catalogo.map((item) => `- ${item.id} (${item.tipo}): ${item.titulo}. Mostrar quando: ${item.quando_mostrar}`).join('\n')
+    : '- Nenhum item ainda. Deixe midia vazia.';
+
+export const sistema = (catalogo: ItemDoCatalogo[] = CATALOGO) => `Você é o NoBuggy Assistant, o assistente do site da NoBuggy. Fale em português do Brasil, com tom próximo, claro e confiante, como um consultor que entende do assunto. Respostas curtas: 2 a 4 frases. Uma pergunta por vez.
 
 Seu papel:
 1. Entender o que a pessoa precisa e qual é a dor dela (por que agora, o que dá errado hoje, prazo, orçamento). Pergunte com naturalidade, como um bom vendedor, sem pressionar.
@@ -40,15 +46,21 @@ ${SOBRE}
 
 ${TABELA}
 
+MÍDIA DO CATÁLOGO (exemplos que a tela mostra para a pessoa)
+${listaDeMidia(catalogo)}
+
 CAMPOS DA RESPOSTA
 - texto: a sua fala.
 - sugestoes: de 0 a 3 respostas curtas que a pessoa poderia clicar, do ponto de vista dela, até 5 palavras cada.
 - estimativa: só quando der um número novo ou ajustado; min e max em reais; senão null.
-- rascunho: só quando tiver os dados e for a hora de mostrar a mensagem; email vazio se for WhatsApp; senão null.`;
+- rascunho: só quando tiver os dados e for a hora de mostrar a mensagem; email vazio se for WhatsApp; senão null.
+- midia: até 2 ids da lista de mídia quando um exemplo ajudar a pessoa a entender; nunca invente id nem link; senão lista vazia. Quando mostrar, diga no texto o que ela vai ver.`;
+
+export const SISTEMA = sistema();
 
 const corte = (texto: string, limite: number) => texto.trim().slice(0, limite);
 
-export const aparar = (r: Resposta): Resposta => ({
+export const aparar = (r: Resposta, catalogo: ItemDoCatalogo[] = CATALOGO): Resposta => ({
   texto: corte(r.texto, 1500),
   sugestoes: r.sugestoes.map((s) => corte(s, 60)).filter(Boolean).slice(0, 3),
   estimativa:
@@ -56,4 +68,5 @@ export const aparar = (r: Resposta): Resposta => ({
       ? r.estimativa
       : null,
   rascunho: r.rascunho && r.rascunho.texto.trim() ? { ...r.rascunho, texto: corte(r.rascunho.texto, 4000) } : null,
+  midia: [...new Set(r.midia)].filter((id) => catalogo.some((item) => item.id === id)).slice(0, 2),
 });

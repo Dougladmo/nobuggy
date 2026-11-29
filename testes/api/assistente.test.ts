@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it, vi } from 'vitest';
 import { atender } from '../../api/assistente';
 import { Resposta } from '../../api/_lib/formato';
+import { criarGuarda, type Guarda } from '../../api/_lib/historico';
 import { novoIp, pedido } from './apoio';
 
 const RESPOSTA = {
@@ -17,7 +18,10 @@ const RESPOSTA = {
     pode_subir: 'Muitas páginas',
   },
   rascunho: null,
+  midia: ['id-inventado'],
 };
+
+const SESSAO = '6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f';
 
 const mensagem = (texto: string, stop_reason = 'end_turn') => ({
   id: 'msg_1',
@@ -46,6 +50,36 @@ describe('POST /api/assistente', () => {
     expect(corpo.texto).toBe(RESPOSTA.texto);
     expect(corpo.sugestoes).toEqual(['Sim', 'Não', 'Talvez']);
     expect(corpo.estimativa?.min).toBe(6000);
+    expect(corpo.midia).toEqual([]);
+  });
+
+  it('guarda a pergunta e a resposta no histórico da sessão', async () => {
+    const { cliente } = clienteFalso(200, mensagem(JSON.stringify(RESPOSTA)));
+    const guarda = criarGuarda({});
+    expect((await atender(pedido({ ...CONVERSA, sessao: SESSAO }), cliente, guarda)).status).toBe(200);
+    const turnos = await guarda.ler(SESSAO);
+    expect(turnos.map((t) => t.role)).toEqual(['user', 'assistant']);
+    expect(turnos[0]?.content).toBe('Quanto custa um site?');
+    expect(Resposta.parse(JSON.parse(turnos[1]?.content ?? '')).texto).toBe(RESPOSTA.texto);
+  });
+
+  it('sem sessão não guarda nada', async () => {
+    const { cliente } = clienteFalso(200, mensagem(JSON.stringify(RESPOSTA)));
+    const guarda = criarGuarda({});
+    await atender(pedido(CONVERSA), cliente, guarda);
+    expect(await guarda.ler(SESSAO)).toEqual([]);
+  });
+
+  it('falha ao guardar o histórico não derruba a resposta', async () => {
+    const { cliente } = clienteFalso(200, mensagem(JSON.stringify(RESPOSTA)));
+    const quebrada: Guarda = { ler: async () => [], somar: () => Promise.reject(new TypeError('redis fora')) };
+    expect((await atender(pedido({ ...CONVERSA, sessao: SESSAO }), cliente, quebrada)).status).toBe(200);
+  });
+
+  it('sessão que não é um ID válido vira 400 sem chamar a IA', async () => {
+    const { cliente, fetch } = clienteFalso(200, mensagem(JSON.stringify(RESPOSTA)));
+    expect((await atender(pedido({ ...CONVERSA, sessao: '../outra-chave' }), cliente)).status).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('manda o sistema e a conversa com o modelo configurado', async () => {

@@ -5,6 +5,7 @@ import { Conversa, Resposta } from './_lib/formato.js';
 import { SISTEMA, aparar } from './_lib/harness.js';
 import { lerPedido, recusaDoLimite, responder } from './_lib/http.js';
 import { criarLimite, ipDe } from './_lib/limite.js';
+import { guardaPadrao, type Guarda } from './_lib/historico.js';
 
 const MINUTO = 60_000;
 const DIA = 24 * 60 * MINUTO;
@@ -20,9 +21,12 @@ const RECUSA: Resposta = {
   sugestoes: ['Tour 3D de um imóvel', 'IA para meus processos', 'Site ou app'],
   estimativa: null,
   rascunho: null,
+  midia: [],
 };
 
 type Chamada = { ok: true; resposta: Resposta | null; recusou: boolean } | { ok: false; status: number };
+
+type Turnos = z.infer<typeof Conversa>['turnos'];
 
 const FORMATO = zodOutputFormat(Resposta);
 
@@ -32,7 +36,7 @@ const lerResposta = async (texto: string) => {
   return lido.success ? lido.data : null;
 };
 
-const perguntar = (cliente: Anthropic, turnos: z.infer<typeof Conversa>['turnos']): Promise<Chamada> =>
+const perguntar = (cliente: Anthropic, turnos: Turnos): Promise<Chamada> =>
   cliente.messages
     .create({
       model: process.env.ASSISTENTE_MODELO || 'claude-opus-5-5',
@@ -50,7 +54,20 @@ const perguntar = (cliente: Anthropic, turnos: z.infer<typeof Conversa>['turnos'
       (erro: unknown): Chamada => ({ ok: false, status: erro instanceof Anthropic.APIError ? (erro.status ?? 500) : 500 }),
     );
 
-export const atender = async (request: Request, cliente: Anthropic | null = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null) => {
+const guardar = (guarda: Guarda, sessao: string | undefined, turnos: Turnos, resposta: Resposta) => {
+  const pergunta = turnos.at(-1);
+  if (!sessao || !pergunta) return Promise.resolve(false);
+  return guarda.somar(sessao, [pergunta, { role: 'assistant', content: JSON.stringify(resposta) }]).then(
+    () => true,
+    () => false,
+  );
+};
+
+export const atender = async (
+  request: Request,
+  cliente: Anthropic | null = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null,
+  guarda: Guarda = guardaPadrao,
+) => {
   const leitura = await lerPedido(request, 128_000);
   if (!leitura.ok) return leitura.resposta;
   const pedido = Conversa.safeParse(leitura.dados);
@@ -61,9 +78,10 @@ export const atender = async (request: Request, cliente: Anthropic | null = proc
   if (!cliente) return responder(503, { erro: 'indisponivel' });
   const chamada = await perguntar(cliente, pedido.data.turnos);
   if (!chamada.ok) return responder(chamada.status === 429 || chamada.status >= 500 ? 503 : 502, { erro: 'ia' });
-  if (chamada.recusou) return responder(200, RECUSA);
-  if (!chamada.resposta) return responder(502, { erro: 'ia' });
-  return responder(200, aparar(chamada.resposta));
+  if (!chamada.recusou && !chamada.resposta) return responder(502, { erro: 'ia' });
+  const resposta = chamada.resposta ? aparar(chamada.resposta) : RECUSA;
+  await guardar(guarda, pedido.data.sessao, pedido.data.turnos, resposta);
+  return responder(200, resposta);
 };
 
 export const POST = (request: Request) => atender(request);

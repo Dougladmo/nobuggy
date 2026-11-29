@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './App';
 import Metricas from './consentimento/Metricas';
 import Home from './pages/Home';
+import AssistentePage from './pages/AssistentePage';
 import ErrorPage from './pages/ErrorPage';
 import PoliticasPrivacidadePage from './pages/PoliticasPrivacidadePage';
 import TermosDeUsoPage from './pages/TermosDeUsoPage';
@@ -18,6 +19,7 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: 'politica-privacidade', element: <PoliticasPrivacidadePage /> },
       { path: 'termos-uso', element: <TermosDeUsoPage /> },
+      { path: 'assistente', element: <AssistentePage /> },
     ],
   },
 ]);

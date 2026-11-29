@@ -23,6 +23,7 @@ export const Resposta = z.object({
   sugestoes: z.array(z.string()),
   estimativa: Estimativa.nullable(),
   rascunho: Rascunho.nullable(),
+  midia: z.array(z.string()),
 });
 
 export type Resposta = z.infer<typeof Resposta>;
@@ -39,5 +40,12 @@ export const Conversa = z.object({
     .max(20)
     .refine((t) => t.every((turno, i) => turno.role === (i % 2 === 0 ? 'user' : 'assistant')), 'ordem')
     .refine((t) => t.length % 2 === 1, 'ultimo'),
+  sessao: z.uuid().optional(),
   site: z.string().max(200).optional(),
 });
+
+export const PedidoDeHistorico = z.object({ sessao: z.uuid() });
+
+export const Historico = z.object({ turnos: z.array(Turno) });
+
+export type TurnoGuardado = z.infer<typeof Turno>;

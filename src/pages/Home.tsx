@@ -4,7 +4,7 @@ import baseUrl from '../home/base.js?url';
 import filmeUrl from '../home/filme.js?url';
 import figurasUrl from '../home/figuras.js?url';
 import Seo from '../components/Seo';
-import { enviarContato, iniciarContato, iniciarModo } from '../home/contato';
+import { enviarContato, iniciarModo, montarChat } from '../assistente/chat';
 import '../home/home.css';
 
 const SCRIPTS = [
@@ -91,7 +91,7 @@ const iniciar = () => {
     document.body.appendChild(s);
   });
   iniciarModo();
-  iniciarContato();
+  montarChat(false);
   const form = document.getElementById('f');
   const saida = document.getElementById('out');
   const visual = document.getElementById('cv');

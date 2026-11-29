@@ -1,6 +1,8 @@
-import { Resposta } from '../../api/_lib/formato';
+import { Resposta, type TurnoGuardado } from '../../api/_lib/formato';
+import { itemDoCatalogo, type ItemDoCatalogo } from '../../api/_lib/catalogo';
+import { carregarHistorico, linkDaConversa, novaSessao, sessaoSalva } from './sessao';
+import './assistente.css';
 
-type Turno = { role: 'user' | 'assistant'; content: string };
 type Estimativa = NonNullable<Resposta['estimativa']>;
 type Rascunho = NonNullable<Resposta['rascunho']>;
 type Dados = { nome: string; email: string; assunto: string; mensagem: string; site?: string };
@@ -31,8 +33,8 @@ export const enviarContato = (dados: Dados) =>
     () => 0,
   );
 
-export const perguntar = (turnos: Turno[]): Promise<Resposta | number> =>
-  postar('/api/assistente', { turnos }).then(
+export const perguntar = (turnos: TurnoGuardado[], sessao: string): Promise<Resposta | number> =>
+  postar('/api/assistente', { turnos, sessao }).then(
     async (r) => {
       if (!r.ok) return r.status;
       const lido = Resposta.safeParse(await r.json().catch(() => null));
@@ -82,7 +84,59 @@ const campo = (rotulo: string, valor: string, tipo = 'text') => {
   return { l, i };
 };
 
-export const iniciarContato = () => {
+const ROTULO = { imagem: 'Imagem', video: 'Vídeo', interativo: 'Exemplo interativo' };
+
+const embutir = (item: ItemDoCatalogo) => {
+  if (item.tipo === 'imagem') {
+    const img = criar('img');
+    img.src = item.url;
+    img.alt = item.titulo;
+    img.loading = 'lazy';
+    return img;
+  }
+  if (item.tipo === 'video') {
+    const video = criar('video');
+    video.src = item.url;
+    video.controls = true;
+    video.preload = 'metadata';
+    video.playsInline = true;
+    return video;
+  }
+  const quadro = criar('iframe');
+  quadro.src = item.url;
+  quadro.title = item.titulo;
+  quadro.loading = 'lazy';
+  quadro.allow = 'fullscreen';
+  return quadro;
+};
+
+const cartaoMidia = (item: ItemDoCatalogo, completo: boolean) => {
+  const c = criar('div', 'cartao midia');
+  c.append(criar('span', 'mono', `${ROTULO[item.tipo]} · ${item.titulo}`));
+  if (completo) {
+    c.append(embutir(item));
+    return c;
+  }
+  const abrir = criar('a', 'btn', 'Ver na conversa completa');
+  abrir.href = '/assistente';
+  c.append(criar('p', 'nota', 'Aqui no cantinho fica pequeno. Na conversa completa você vê o exemplo inteiro.'), abrir);
+  return c;
+};
+
+const lerTurno = (turno: TurnoGuardado) =>
+  new Response(turno.content).json().then(
+    (bruto: unknown) => {
+      const lido = Resposta.safeParse(bruto);
+      return lido.success ? lido.data : null;
+    },
+    () => null,
+  );
+
+const SAUDACAO = 'Oi! Sou o NoBuggy Assistant. Me conta o que você quer tirar do papel que eu te ajudo a entender o caminho, o prazo e quanto custa, mais ou menos.';
+const PRIMEIRAS = ['Quero um tour 3D de um imóvel', 'Quero IA nos meus processos', 'Preciso de um site ou app', 'Quem é a NoBuggy?'];
+const NO_CANTINHO = 6;
+
+export const montarChat = (completo: boolean) => {
   const msgs = document.getElementById('msgs');
   const caixa = document.getElementById('texto');
   const entrada = document.getElementById('entrada');
@@ -90,6 +144,8 @@ export const iniciarContato = () => {
   const molde = document.getElementById('t-av');
   if (!(msgs && caixa instanceof HTMLTextAreaElement && entrada instanceof HTMLFormElement)) return;
   if (!(enviar instanceof HTMLButtonElement && molde instanceof HTMLTemplateElement)) return;
+  if (msgs.dataset.pronto) return;
+  msgs.dataset.pronto = 'sim';
 
   const avatar = () => molde.content.cloneNode(true);
   document.querySelectorAll('[data-av]').forEach((l) => l.replaceWith(avatar()));
@@ -110,8 +166,16 @@ export const iniciarContato = () => {
     });
   });
 
-  const turnos: Turno[] = [];
-  let ocupado = false;
+  const topo = document.querySelector('.chat-topo');
+  if (topo && !completo) {
+    const abrir = criar('a', 'abrir-cheia', 'Conversa completa');
+    abrir.href = '/assistente';
+    topo.append(abrir);
+  }
+
+  let turnos: TurnoGuardado[] = [];
+  let sessao = '';
+  let ocupado = true;
   let ultimoBot: Element | null = null;
   const rolar = () => requestAnimationFrame(() => (msgs.scrollTop = msgs.scrollHeight));
   const pendurar = (no: Element) => {
@@ -162,7 +226,7 @@ export const iniciarContato = () => {
     rolar();
   };
 
-  const cartaoRascunho = (r: Rascunho) => {
+  const cartaoRascunho = (r: Rascunho, antigo: boolean) => {
     const porZap = r.canal === 'whatsapp';
     const c = criar('div', 'cartao');
     c.style.setProperty('--c', porZap ? 'var(--zap)' : 'var(--pink)');
@@ -191,6 +255,7 @@ export const iniciarContato = () => {
       c.append(criar('p', 'enviado', texto));
       rolar();
     };
+    if (antigo) return travar('Rascunho de antes nesta conversa');
     const porEmail = async () => {
       ok.disabled = true;
       ok.textContent = 'Enviando...';
@@ -218,11 +283,39 @@ export const iniciarContato = () => {
     outro.onclick = () => mandar(porZap ? 'Prefiro mandar por e-mail' : 'Prefiro mandar pelo WhatsApp');
   };
 
-  const mostrar = (r: Resposta) => {
+  const mostrar = (r: Resposta, antigo = false) => {
     if (r.texto) falar(r.texto);
     if (r.estimativa) pendurar(cartaoEstimativa(r.estimativa));
-    if (r.rascunho) cartaoRascunho(r.rascunho);
-    sugerir(r.sugestoes);
+    r.midia.forEach((id) => {
+      const item = itemDoCatalogo(id);
+      if (item) pendurar(cartaoMidia(item, completo));
+    });
+    if (r.rascunho) cartaoRascunho(r.rascunho, antigo);
+    if (!antigo) sugerir(r.sugestoes);
+  };
+
+  const liberar = () => {
+    ocupado = false;
+    enviar.disabled = false;
+  };
+
+  const saudar = () => {
+    falar(SAUDACAO);
+    sugerir(PRIMEIRAS);
+    ultimoBot = null;
+  };
+
+  const repetir = async (historico: TurnoGuardado[]) => {
+    const visiveis = completo ? historico : historico.slice(-NO_CANTINHO);
+    if (visiveis.length < historico.length) pendurar(criar('p', 'nota antes', 'Mensagens anteriores na conversa completa.'));
+    const lidas = await Promise.all(visiveis.map((t) => (t.role === 'assistant' ? lerTurno(t) : Promise.resolve(null))));
+    visiveis.forEach((t, i) => {
+      const r = lidas[i];
+      if (t.role === 'user') return pendurar(criar('div', 'm eu', t.content));
+      if (r) mostrar(r, true);
+    });
+    const ultima = lidas[lidas.length - 1];
+    if (ultima) sugerir(ultima.sugestoes);
   };
 
   const mandar = async (bruto: string) => {
@@ -233,8 +326,9 @@ export const iniciarContato = () => {
     sugerir([]);
     pendurar(criar('div', 'm eu', texto));
     turnos.push({ role: 'user', content: texto });
+    if (!sessao) sessao = await novaSessao();
     const parar = pensar();
-    const r = await perguntar(turnos.slice(-19));
+    const r = await perguntar(turnos.slice(-19), sessao);
     parar();
     if (typeof r === 'number') {
       turnos.pop();
@@ -243,8 +337,7 @@ export const iniciarContato = () => {
       turnos.push({ role: 'assistant', content: JSON.stringify(r) });
       mostrar(r);
     }
-    ocupado = false;
-    enviar.disabled = false;
+    liberar();
     caixa.focus({ preventScroll: true });
   };
 
@@ -265,9 +358,38 @@ export const iniciarContato = () => {
     mandar(texto);
   });
 
-  falar('Oi! Sou o NoBuggy Assistant. Me conta o que você quer tirar do papel que eu te ajudo a entender o caminho, o prazo e quanto custa, mais ou menos.');
-  sugerir(['Quero um tour 3D de um imóvel', 'Quero IA nos meus processos', 'Preciso de um site ou app', 'Quem é a NoBuggy?']);
-  ultimoBot = null;
+  const nova = document.getElementById('b-nova');
+  const copiar = document.getElementById('b-link');
+  if (nova) {
+    nova.onclick = async () => {
+      if (ocupado) return;
+      sessao = await novaSessao();
+      turnos = [];
+      msgs.replaceChildren();
+      history.replaceState(null, '', '/assistente');
+      saudar();
+    };
+  }
+  if (copiar) {
+    copiar.onclick = () => {
+      if (!turnos.length) return falar('Assim que a gente conversar, eu te dou o link desta conversa para você voltar depois.');
+      navigator.clipboard.writeText(linkDaConversa(sessao)).then(
+        () => (copiar.textContent = 'Link copiado'),
+        () => falar(`Guarde este link para voltar à conversa: ${linkDaConversa(sessao)}`),
+      );
+    };
+  }
+
+  enviar.disabled = true;
+  sessaoSalva()
+    .then(async (salva) => {
+      sessao = salva;
+      const historico = salva ? await carregarHistorico(salva) : [];
+      turnos = historico;
+      if (historico.length) return repetir(historico);
+      saudar();
+    })
+    .then(liberar);
 };
 
 export const iniciarModo = () => {

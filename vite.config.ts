@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-const ROTAS = new Set(['/api/assistente', '/api/contato']);
+const ROTAS = new Set(['/api/assistente', '/api/contato', '/api/conversa']);
 
 const lerCorpo = async (req: IncomingMessage) => {
   const partes: Buffer[] = [];

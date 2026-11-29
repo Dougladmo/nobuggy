@@ -31,9 +31,10 @@ const PoliticasPrivacidadePage = () => {
             enviar o formulário.
           </li>
           <li>
-            <strong>Conversa com o assistente:</strong> o que você escrever no chat do site. Usamos a conversa só para responder na hora
-            e não guardamos o histórico. Se você pedir para enviar a mensagem montada pelo assistente, ela chega até nós como um contato
-            comum.
+            <strong>Conversa com o assistente:</strong> o que você escrever no chat do site e as respostas dele. A conversa fica guardada
+            com um código aleatório, para você voltar a ela depois pelo mesmo navegador ou pelo link da conversa. Quem tem o link consegue
+            ver a conversa, então só compartilhe com quem você quiser. Se você pedir para enviar a mensagem montada pelo assistente, ela
+            chega até nós como um contato comum.
           </li>
           <li>
             <strong>Controle de abuso:</strong> para limitar o número de mensagens e envios, guardamos uma versão embaralhada (hash) do
@@ -74,8 +75,8 @@ const PoliticasPrivacidadePage = () => {
         </p>
         <ul>
           <li>
-            <strong>Necessários (sempre ativos):</strong> guardam a sua escolha de cookies no armazenamento local do navegador e mantêm o
-            formulário de contato funcionando.
+            <strong>Necessários (sempre ativos):</strong> guardam a sua escolha de cookies e o código da sua conversa com o assistente no
+            armazenamento local do navegador, e mantêm o formulário de contato funcionando.
           </li>
           <li>
             <strong>Estatísticas de visita (opcional):</strong> Vercel Analytics. Conta visitas de forma agregada e não usa cookies de
@@ -111,7 +112,8 @@ const PoliticasPrivacidadePage = () => {
             IP e sem dados que você não escreveu.
           </li>
           <li>
-            <strong>Upstash:</strong> guarda o contador temporário do controle de abuso, só com o IP embaralhado.
+            <strong>Upstash:</strong> guarda o contador temporário do controle de abuso, só com o IP embaralhado, e as conversas com o
+            assistente pelo prazo abaixo.
           </li>
         </ul>
         <p>
@@ -122,7 +124,10 @@ const PoliticasPrivacidadePage = () => {
         <h2>6. Por quanto tempo guardamos</h2>
         <ul>
           <li>Mensagens do formulário: pelo tempo da conversa e do projeto que vier dela, ou até você pedir a exclusão.</li>
-          <li>Conversa com o assistente: não fica guardada por nós depois da resposta.</li>
+          <li>
+            Conversa com o assistente: até 30 dias depois da última mensagem, quando é apagada sozinha. Para apagar antes, peça pelo nosso
+            e-mail com o link da conversa.
+          </li>
           <li>Contador do controle de abuso: até um dia.</li>
           <li>Escolha de cookies: fica no seu navegador até você mudar a escolha ou limpar os dados do site.</li>
           <li>Estatísticas e desempenho: ficam agregadas na Vercel, pelo prazo de retenção do plano em uso.</li>
