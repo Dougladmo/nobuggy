@@ -8,7 +8,7 @@ const CATALOGO: ItemDoCatalogo[] = [
   { id: 'video-app', tipo: 'video', titulo: 'App em uso', quando_mostrar: 'pessoa fala de app', url: '/exemplos/app.mp4' },
 ];
 
-const BASE = { texto: 'Veja.', sugestoes: [], estimativa: null, rascunho: null };
+const BASE = { texto: 'Veja.', sugestoes: [], estimativa: null, rascunho: null, fora_do_tema: false };
 
 describe('mídia do catálogo', () => {
   it('a resposta só leva IDs que existem no catálogo, sem repetir, no máximo 2', () => {

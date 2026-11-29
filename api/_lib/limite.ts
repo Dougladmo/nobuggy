@@ -39,6 +39,8 @@ export const ipDe = (request: Request) =>
   request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
   'desconhecido';
 
+export const pessoaDe = (request: Request, ambiente: Ambiente = process.env) => anonimizar(ipDe(request), ambiente.LIMITE_SAL ?? '');
+
 export const criarLimite = (regras: Regra[], ambiente: Ambiente = process.env) => {
   const url = ambiente.UPSTASH_REDIS_REST_URL;
   const token = ambiente.UPSTASH_REDIS_REST_TOKEN;

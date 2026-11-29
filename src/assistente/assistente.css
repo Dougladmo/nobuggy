@@ -4,20 +4,40 @@
 .cartao.midia img,.cartao.midia video,.cartao.midia iframe{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border:0;background:var(--ink2)}
 .cartao.midia .btn{justify-self:start;padding:11px 16px;font-size:.9rem}
 .nota.antes{align-self:center;text-align:center}
-.assistente{padding-block:clamp(20px,3vw,32px)}
-.assistente .contact{display:block}
-.assistente .painel{display:block}
-.assistente .chat{height:calc(100dvh - 150px);min-height:520px;grid-template-columns:minmax(0,1fr)}
-.assistente .linha,.assistente .m.eu{max-width:min(760px,90%)}
-.assistente .cartao{max-width:720px}
+.nota.aviso{align-self:center;text-align:center;color:var(--orange)}
+.contato-fim .acoes{display:flex;flex-wrap:wrap;gap:10px}
+.contato-fim .btn{padding:11px 16px;font-size:.9rem}
+html.tela-chat,html.tela-chat body{height:100%;overflow:hidden;overscroll-behavior:none}
+.assistente.contact{--col:820px;--lado:max(16px,calc((100% - var(--col)) / 2));display:block;height:100dvh}
+.assistente .chat{height:100%;min-height:0;grid-template-columns:minmax(0,1fr);background:var(--ink)}
+.assistente .chat-topo{gap:16px;padding:10px clamp(16px,3vw,28px);background:var(--ink2)}
+.assistente .chat-topo .logo{font-size:1.15rem;color:var(--text);padding-right:16px;border-right:1px solid var(--line)}
+.assistente .chat-topo .logo-nome{font:inherit;letter-spacing:inherit;text-transform:none;color:inherit}
+.assistente .quem{display:flex;align-items:center;gap:10px;min-width:0}
+.assistente .quem .av{width:40px}
+.assistente .msgs{padding:28px var(--lado) 20px;gap:14px;scroll-behavior:auto}
+.assistente .linha,.assistente .m.eu{max-width:min(720px,92%)}
+.assistente .cartao{max-width:680px}
+.assistente.contact .entrada{padding:14px var(--lado) 8px;border-top:1px solid var(--line);background:var(--ink)}
+.assistente.contact .entrada textarea{background:var(--ink2)}
+.assistente .dica-envio{max-width:none;padding:0 var(--lado) max(12px,env(safe-area-inset-bottom));background:var(--ink)}
 .chat-acoes{margin-left:auto;display:flex;gap:8px}
 .chat-acoes button{all:unset;cursor:pointer;padding:8px 12px;border:1px solid var(--line);font:500 .68rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text);white-space:nowrap;transition:border-color .2s}
 .chat-acoes button:hover{border-color:var(--violet)}
 .chat-acoes button:focus-visible,.chat-topo .abrir-cheia:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 @media (max-width:560px){
+  .assistente .chat-topo{gap:10px;padding:8px 12px}
+  .assistente .chat-topo .logo{padding-right:10px}
+  .assistente .logo-nome{display:none}
+  .assistente .quem .av{width:34px}
+  .assistente .msgs{padding:18px 12px 14px}
+  .assistente .linha,.assistente .m.eu{max-width:94%}
+  .assistente.contact .entrada{padding:10px 12px 6px}
+  .assistente .dica-envio{padding-inline:12px}
   .chat-topo{gap:8px;padding:10px 12px}
   .chat-topo .av{width:38px}
   .chat-topo > div:nth-child(2) span{display:none}
   .chat-acoes{flex-direction:column;align-items:stretch;gap:6px;text-align:center}
   .chat-topo .abrir-cheia,.chat-acoes button{padding:7px 8px;font-size:.6rem}
 }
+.assistente .entrada textarea:disabled + .btn{opacity:.4;cursor:not-allowed}

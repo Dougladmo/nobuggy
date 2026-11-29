@@ -1,4 +1,10 @@
-import { Resposta, type TurnoGuardado } from '../../api/_lib/formato';
+import {
+  Encerramento,
+  FORA_DO_TEMA_POR_CONVERSA,
+  PERGUNTAS_POR_CONVERSA,
+  Resposta,
+  type TurnoGuardado,
+} from '../../api/_lib/formato';
 import { itemDoCatalogo, type ItemDoCatalogo } from '../../api/_lib/catalogo';
 import { carregarHistorico, linkDaConversa, novaSessao, sessaoSalva } from './sessao';
 import './assistente.css';
@@ -33,15 +39,28 @@ export const enviarContato = (dados: Dados) =>
     () => 0,
   );
 
-export const perguntar = (turnos: TurnoGuardado[], sessao: string): Promise<Resposta | number> =>
+export const perguntar = (turnos: TurnoGuardado[], sessao: string): Promise<Resposta | Encerramento | number> =>
   postar('/api/assistente', { turnos, sessao }).then(
     async (r) => {
-      if (!r.ok) return r.status;
-      const lido = Resposta.safeParse(await r.json().catch(() => null));
+      const corpo: unknown = await r.json().catch(() => null);
+      if (!r.ok) {
+        const fim = Encerramento.safeParse(corpo);
+        return fim.success ? fim.data.erro : r.status;
+      }
+      const lido = Resposta.safeParse(corpo);
       return lido.success ? lido.data : 502;
     },
     () => 0,
   );
+
+const FIM: Record<Encerramento, string> = {
+  'fora-do-tema':
+    'Por aqui eu só converso sobre projetos com a NoBuggy, então vou fechar esta conversa. Se tiver um projeto em mente, fale direto com a equipe.',
+  'conversa-longa':
+    'Esta conversa já rendeu bastante e chegou ao limite de mensagens. O melhor próximo passo é falar com a equipe, que continua daqui com você.',
+};
+
+const restantes = (turnos: TurnoGuardado[]) => PERGUNTAS_POR_CONVERSA - turnos.filter((t) => t.role === 'user').length;
 
 export const avisoDeFalha = (status: number) => {
   if (status === 429) return 'Recebi muitas mensagens em pouco tempo. Espere alguns minutos ou fale com a equipe por e-mail ou WhatsApp.';
@@ -177,6 +196,13 @@ export const montarChat = (completo: boolean) => {
   let sessao = '';
   let ocupado = true;
   let ultimoBot: Element | null = null;
+  let faltas = 0;
+  const dica = document.querySelector('.dica-envio');
+  const dicaPadrao = dica?.textContent ?? '';
+  const contar = () => {
+    const sobram = restantes(turnos);
+    if (dica) dica.textContent = sobram <= 5 ? `Faltam ${Math.max(0, sobram)} mensagens nesta conversa` : dicaPadrao;
+  };
   const rolar = () => requestAnimationFrame(() => (msgs.scrollTop = msgs.scrollHeight));
   const pendurar = (no: Element) => {
     msgs.append(no);
@@ -284,6 +310,7 @@ export const montarChat = (completo: boolean) => {
   };
 
   const mostrar = (r: Resposta, antigo = false) => {
+    if (r.fora_do_tema) faltas += 1;
     if (r.texto) falar(r.texto);
     if (r.estimativa) pendurar(cartaoEstimativa(r.estimativa));
     r.midia.forEach((id) => {
@@ -291,7 +318,27 @@ export const montarChat = (completo: boolean) => {
       if (item) pendurar(cartaoMidia(item, completo));
     });
     if (r.rascunho) cartaoRascunho(r.rascunho, antigo);
-    if (!antigo) sugerir(r.sugestoes);
+    if (antigo) return;
+    sugerir(r.sugestoes);
+    if (r.fora_do_tema && faltas === FORA_DO_TEMA_POR_CONVERSA - 1)
+      pendurar(criar('p', 'nota aviso', 'Mais uma mensagem fora do assunto e esta conversa se encerra.'));
+  };
+
+  const encerrar = (motivo: Encerramento) => {
+    falar(FIM[motivo]);
+    const c = criar('div', 'cartao contato-fim');
+    const zap = criar('a', 'btn pri', 'Falar no WhatsApp');
+    zap.href = linkZap('Oi! Vim do assistente do site e quero conversar sobre um projeto.');
+    zap.target = '_blank';
+    zap.rel = 'noopener';
+    const email = criar('a', 'btn', 'Mandar e-mail');
+    email.href = 'mailto:contato@nobuggy.com.br';
+    const acoes = criar('div', 'acoes');
+    acoes.append(zap, email);
+    c.append(criar('span', 'mono', 'Fale com a equipe'), acoes);
+    pendurar(c);
+    caixa.disabled = true;
+    caixa.placeholder = motivo === 'conversa-longa' ? 'Conversa encerrada. Comece uma nova ou fale com a equipe.' : 'Conversa encerrada.';
   };
 
   const liberar = () => {
@@ -330,6 +377,11 @@ export const montarChat = (completo: boolean) => {
     const parar = pensar();
     const r = await perguntar(turnos.slice(-19), sessao);
     parar();
+    if (typeof r === 'string') {
+      turnos.pop();
+      encerrar(r);
+      return;
+    }
     if (typeof r === 'number') {
       turnos.pop();
       falar(avisoDeFalha(r));
@@ -337,6 +389,7 @@ export const montarChat = (completo: boolean) => {
       turnos.push({ role: 'assistant', content: JSON.stringify(r) });
       mostrar(r);
     }
+    contar();
     liberar();
     caixa.focus({ preventScroll: true });
   };
@@ -362,9 +415,14 @@ export const montarChat = (completo: boolean) => {
   const copiar = document.getElementById('b-link');
   if (nova) {
     nova.onclick = async () => {
-      if (ocupado) return;
+      if (ocupado && !caixa.disabled) return;
       sessao = await novaSessao();
       turnos = [];
+      faltas = 0;
+      caixa.disabled = false;
+      caixa.placeholder = 'Escreva aqui, do jeito que você falaria...';
+      contar();
+      liberar();
       msgs.replaceChildren();
       history.replaceState(null, '', '/assistente');
       saudar();
@@ -386,6 +444,7 @@ export const montarChat = (completo: boolean) => {
       sessao = salva;
       const historico = salva ? await carregarHistorico(salva) : [];
       turnos = historico;
+      contar();
       if (historico.length) return repetir(historico);
       saudar();
     })

@@ -19,9 +19,9 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: 'politica-privacidade', element: <PoliticasPrivacidadePage /> },
       { path: 'termos-uso', element: <TermosDeUsoPage /> },
-      { path: 'assistente', element: <AssistentePage /> },
     ],
   },
+  { path: '/assistente', element: <AssistentePage />, errorElement: <ErrorPage /> },
 ]);
 
 const raiz = document.getElementById('root');
