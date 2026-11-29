@@ -1,9 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 import App from './App';
+import Metricas from './consentimento/Metricas';
 import Home from './pages/Home';
 import ErrorPage from './pages/ErrorPage';
 import PoliticasPrivacidadePage from './pages/PoliticasPrivacidadePage';
@@ -29,8 +28,7 @@ if (raiz) {
   ReactDOM.createRoot(raiz).render(
     <React.StrictMode>
       <RouterProvider router={router} />
-      <Analytics />
-      <SpeedInsights />
+      <Metricas />
     </React.StrictMode>,
   );
 }
