@@ -61,7 +61,7 @@ const Header = () => {
             <i className="px" />
             NoBuggy
           </a>
-          <span className="mono hd-local">Estúdio em Belém</span>
+          <span className="mono hd-local">IA · Software · Design</span>
         </div>
         <nav className={aberto ? 'nav aberta' : 'nav'} id="menu" aria-label="Principal">
           {LINKS.map(({ id, rotulo }) => (

@@ -22,16 +22,21 @@ const valor = (form: HTMLFormElement, nome: string) => {
 
 const CAMPOS = ['nome', 'email', 'assunto', 'msg'];
 
-const STATUS = {
+const DICAS = {
   vazio: '',
   parcial: 'Continue: falta pouco para o catavento girar.',
   pronto: 'Tudo certo. É só enviar.',
-  enviando: 'Enviando a sua mensagem...',
+  enviando: '',
+  enviado: '',
+  erro: '',
+};
+
+const RESPOSTA = {
   enviado: 'Mensagem enviada. A gente responde em breve.',
   erro: 'Não foi possível enviar agora. Tente de novo ou fale com a gente no Instagram.',
 };
 
-type Estado = keyof typeof STATUS;
+type Estado = keyof typeof DICAS;
 
 const marcar = (form: HTMLFormElement, visual: HTMLElement, estado?: Estado) => {
   const preenchidos = CAMPOS.filter((nome) => {
@@ -47,7 +52,7 @@ const marcar = (form: HTMLFormElement, visual: HTMLElement, estado?: Estado) => 
   const atual = estado ?? (form.checkValidity() ? 'pronto' : preenchidos.length ? 'parcial' : 'vazio');
   visual.dataset.estado = atual;
   const status = visual.querySelector('.cv-status');
-  if (status) status.textContent = STATUS[atual];
+  if (status) status.textContent = DICAS[atual];
 };
 
 const enviar = (form: HTMLFormElement, saida: HTMLOutputElement, visual: HTMLElement) => {
@@ -68,13 +73,13 @@ const enviar = (form: HTMLFormElement, saida: HTMLOutputElement, visual: HTMLEle
     .send('service_x4ku9gh', 'template_anjjjpq', dados, 'knyaUvJ_eCpgcJXpX')
     .then(
       () => {
-        marcar(form, visual, 'enviado');
         form.reset();
-        saida.textContent = STATUS.enviado;
+        marcar(form, visual, 'enviado');
+        saida.textContent = RESPOSTA.enviado;
       },
       () => {
         marcar(form, visual, 'erro');
-        saida.textContent = STATUS.erro;
+        saida.textContent = RESPOSTA.erro;
       },
     )
     .finally(() => {
