@@ -41,7 +41,7 @@
 .proofs{margin-top:80px;display:grid;gap:20px}
 .proofs-head{display:grid;gap:12px;margin-bottom:16px}
 .proofs-head h3{font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.02;letter-spacing:-.02em}
-.proofs-head h3 em{font-style:normal;background:var(--spec);-webkit-background-clip:text;background-clip:text;color:transparent}
+.proofs-head h3 em{font-style:normal;color:var(--orange)}
 .pf{position:relative;isolation:isolate;overflow:hidden;background:var(--ink2);border:1px solid var(--line);padding:clamp(22px,3vw,34px);display:grid;gap:20px;align-content:start}
 .pf::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
 .pf::after{content:"";position:absolute;z-index:-1;right:-20%;top:-60%;width:70%;aspect-ratio:1;background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,transparent),transparent 65%)}
