@@ -1,0 +1,17 @@
+services:
+  hermes:
+    image: nousresearch/hermes-agent@sha256:bc79a80fc9cb97521f4380c5d5b2ad88e2469e50fc1d5027339bbb42cc206854
+    restart: unless-stopped
+    command: ["gateway", "run"]
+    env_file: /opt/nobuggy-hermes/segredos/hermes.env
+    volumes:
+      - /opt/nobuggy-hermes/data:/opt/data
+    networks:
+      easypanel:
+        aliases: [nobuggy-hermes]
+    mem_limit: 1g
+    cpus: 1.0
+
+networks:
+  easypanel:
+    external: true

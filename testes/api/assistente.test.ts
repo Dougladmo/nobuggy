@@ -1,9 +1,10 @@
-import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { atender } from '../../api/assistente';
 import { Resposta } from '../../api/_lib/formato';
 import { criarGuarda, type Guarda } from '../../api/_lib/historico';
 import { criarFaltas } from '../../api/_lib/faltas';
+import { criarMotor } from '../../api/_lib/hermes';
 import { novoIp, pedido } from './apoio';
 
 const RESPOSTA = {
@@ -25,20 +26,18 @@ const RESPOSTA = {
 
 const FORA = { ...RESPOSTA, texto: 'Só falo dos projetos da NoBuggy.', estimativa: null, midia: [], fora_do_tema: true };
 
-const mensagem = (texto: string, stop_reason = 'end_turn') => ({
-  id: 'msg_1',
-  type: 'message',
-  role: 'assistant',
-  model: 'claude-opus-5-5',
-  content: [{ type: 'text', text: texto }],
-  stop_reason,
-  stop_sequence: null,
-  usage: { input_tokens: 1, output_tokens: 1 },
+const mensagem = (texto: string) => ({
+  id: 'chatcmpl-1',
+  object: 'chat.completion',
+  model: 'nobuggy',
+  choices: [{ index: 0, message: { role: 'assistant', content: texto }, finish_reason: 'stop' }],
 });
+
+const HERMES = { HERMES_URL: 'https://hermes.teste', HERMES_KEY: 'chave-teste' };
 
 const clienteFalso = (status: number, corpo: object) => {
   const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(JSON.stringify(corpo), { status, headers: { 'content-type': 'application/json' } }));
-  return { fetch, cliente: new Anthropic({ apiKey: 'teste', maxRetries: 0, fetch }) };
+  return { fetch, cliente: criarMotor(HERMES, fetch) };
 };
 
 const TURNOS = [{ role: 'user', content: 'Quanto custa um site?' }];
@@ -86,22 +85,42 @@ describe('POST /api/assistente', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('manda o sistema e a conversa com o modelo configurado', async () => {
+  it('manda as instruções do site e a conversa para o Hermes com a chave', async () => {
     const { cliente, fetch } = clienteFalso(200, mensagem(JSON.stringify(RESPOSTA)));
     await atender(pedido(conversa()), cliente);
-    const [, init] = fetch.mock.calls[0] ?? [];
-    const corpo: unknown = JSON.parse(String(init?.body));
-    expect(corpo).toMatchObject({ model: 'claude-opus-5-5', messages: TURNOS, output_config: { effort: 'low' } });
-    expect(JSON.stringify(corpo)).toContain('NoBuggy Assistant');
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(String(url)).toBe('https://hermes.teste/v1/chat/completions');
+    expect(new Headers(init?.headers).get('authorization')).toBe('Bearer chave-teste');
+    const corpo = z.object({ stream: z.boolean(), messages: z.array(z.object({ role: z.string(), content: z.string() })) }).parse(JSON.parse(String(init?.body)));
+    expect(corpo.stream).toBe(false);
+    expect(corpo.messages[0]?.role).toBe('system');
+    expect(corpo.messages[0]?.content).toContain('FORMATO');
+    expect(corpo.messages.slice(1)).toEqual(TURNOS);
   });
 
-  it('recusa da IA vira resposta fixa que volta para o projeto', async () => {
-    const { cliente } = clienteFalso(200, mensagem('', 'refusal'));
+  it('JSON com texto ou bloco de código em volta ainda é lido', async () => {
+    const { cliente } = clienteFalso(200, mensagem('Claro!\n```json\n' + JSON.stringify(RESPOSTA) + '\n```'));
     const r = await atender(pedido(conversa()), cliente);
     expect(r.status).toBe(200);
-    const corpo = Resposta.parse(await r.json());
-    expect(corpo.texto).toContain('seu projeto');
-    expect(corpo.fora_do_tema).toBe(true);
+    expect(Resposta.parse(await r.json()).texto).toBe(RESPOSTA.texto);
+  });
+
+  it('resposta sem JSON vira 502 sem contar falta', async () => {
+    const { cliente } = clienteFalso(200, mensagem('Não posso ajudar com isso.'));
+    const faltas = criarFaltas({});
+    const sessao = crypto.randomUUID();
+    expect((await atender(pedido(conversa(sessao)), cliente, criarGuarda({}), faltas)).status).toBe(502);
+    expect(await faltas.ver(`s:${sessao}`)).toBe(0);
+  });
+
+  it('Hermes fora do ar ou lento vira 503', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => Promise.reject(new DOMException('tempo', 'TimeoutError')));
+    expect((await atender(pedido(conversa()), criarMotor(HERMES, fetch))).status).toBe(503);
+  });
+
+  it('sem endereço ou chave do Hermes o motor nem é criado', () => {
+    expect(criarMotor({ HERMES_URL: 'https://hermes.teste' })).toBeNull();
+    expect(criarMotor({ HERMES_KEY: 'x' })).toBeNull();
   });
 
   it('JSON da IA fora do formato vira 502', async () => {
@@ -110,9 +129,9 @@ describe('POST /api/assistente', () => {
   });
 
   it('IA sobrecarregada vira 503 e erro de pedido vira 502', async () => {
-    const sobrecarga = clienteFalso(529, { type: 'error', error: { type: 'overloaded_error', message: 'x' } });
+    const sobrecarga = clienteFalso(529, { error: { message: 'x' } });
     expect((await atender(pedido(conversa()), sobrecarga.cliente)).status).toBe(503);
-    const ruim = clienteFalso(400, { type: 'error', error: { type: 'invalid_request_error', message: 'x' } });
+    const ruim = clienteFalso(401, { error: { message: 'x' } });
     expect((await atender(pedido(conversa()), ruim.cliente)).status).toBe(502);
   });
 

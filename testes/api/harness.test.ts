@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aparar, sistema } from '../../api/_lib/harness';
+import { ALMA, INSTRUCOES_DO_SITE, aparar, instrucoesDoSite } from '../../api/_lib/harness';
 import type { ItemDoCatalogo } from '../../api/_lib/catalogo';
 
 const CATALOGO: ItemDoCatalogo[] = [
@@ -16,13 +16,25 @@ describe('mídia do catálogo', () => {
     expect(r.midia).toEqual(['tour-casa', 'fluxo-ia']);
   });
 
-  it('o sistema lista os itens do catálogo para a IA escolher', () => {
-    const texto = sistema(CATALOGO);
+  it('as instruções do site listam os itens do catálogo para a IA escolher', () => {
+    const texto = instrucoesDoSite(CATALOGO);
     expect(texto).toContain('tour-casa (interativo): Tour 3D de uma casa. Mostrar quando: pessoa fala de imóvel');
     expect(texto).not.toContain('/exemplos/casa.html');
   });
 
   it('catálogo vazio avisa a IA para não mostrar mídia', () => {
-    expect(sistema([])).toContain('Nenhum item ainda');
+    expect(instrucoesDoSite([])).toContain('Nenhum item ainda');
+  });
+});
+
+describe('alma do Hermes', () => {
+  it('o SOUL.md que sobe para o Hermes é o mesmo texto do código', async () => {
+    await expect(ALMA).toMatchFileSnapshot('../../hermes/SOUL.md');
+  });
+
+  it('a alma não fala do formato do site, que vai só nas instruções do site', () => {
+    expect(ALMA).not.toContain('JSON');
+    expect(ALMA).not.toContain('botão de confirmação');
+    expect(INSTRUCOES_DO_SITE).toContain('fora_do_tema');
   });
 });

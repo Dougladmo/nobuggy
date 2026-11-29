@@ -1,6 +1,3 @@
-import Anthropic from '@anthropic-ai/sdk';
-import type { z } from 'zod';
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import {
   Conversa,
   FORA_DO_TEMA_POR_CONVERSA,
@@ -8,7 +5,8 @@ import {
   PERGUNTAS_POR_CONVERSA,
   Resposta,
 } from './_lib/formato.js';
-import { SISTEMA, aparar } from './_lib/harness.js';
+import { aparar } from './_lib/harness.js';
+import { criarMotor, type Motor, type Turnos } from './_lib/hermes.js';
 import { lerPedido, recusaDoLimite, responder } from './_lib/http.js';
 import { criarLimite, ipDe, pessoaDe } from './_lib/limite.js';
 import { guardaPadrao, type Guarda } from './_lib/historico.js';
@@ -34,36 +32,6 @@ const RECUSA: Resposta = {
   fora_do_tema: true,
 };
 
-type Chamada = { ok: true; resposta: Resposta | null; recusou: boolean } | { ok: false; status: number };
-
-type Turnos = z.infer<typeof Conversa>['turnos'];
-
-const FORMATO = zodOutputFormat(Resposta);
-
-const lerResposta = async (texto: string) => {
-  const bruto: unknown = await new Response(texto).json().catch(() => null);
-  const lido = Resposta.safeParse(bruto);
-  return lido.success ? lido.data : null;
-};
-
-const perguntar = (cliente: Anthropic, turnos: Turnos): Promise<Chamada> =>
-  cliente.messages
-    .create({
-      model: process.env.ASSISTENTE_MODELO || 'claude-opus-5-5',
-      max_tokens: 1500,
-      system: SISTEMA,
-      messages: turnos,
-      output_config: { effort: 'low', format: FORMATO },
-    })
-    .then(
-      async (m): Promise<Chamada> => {
-        if (m.stop_reason === 'refusal') return { ok: true, resposta: null, recusou: true };
-        const texto = m.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
-        return { ok: true, resposta: await lerResposta(texto), recusou: false };
-      },
-      (erro: unknown): Chamada => ({ ok: false, status: erro instanceof Anthropic.APIError ? (erro.status ?? 500) : 500 }),
-    );
-
 const guardar = (guarda: Guarda, sessao: string, turnos: Turnos, resposta: Resposta) => {
   const pergunta = turnos.at(-1);
   if (!pergunta) return Promise.resolve(false);
@@ -86,7 +54,7 @@ const marcarFalta = (faltas: Faltas, sessao: string, pessoa: string) =>
 
 export const atender = async (
   request: Request,
-  cliente: Anthropic | null = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null,
+  motor: Motor | null = criarMotor(),
   guarda: Guarda = guardaPadrao,
   faltas: Faltas = faltasPadrao,
 ) => {
@@ -104,11 +72,11 @@ export const atender = async (
   if (naConversa.tipo === 'cheio') return responder(429, { erro: 'conversa-longa' });
   const semServico = recusaDoLimite(naConversa);
   if (semServico) return semServico;
-  if (!cliente) return responder(503, { erro: 'indisponivel' });
-  const chamada = await perguntar(cliente, turnos);
+  if (!motor) return responder(503, { erro: 'indisponivel' });
+  const chamada = await motor(turnos);
   if (!chamada.ok) return responder(chamada.status === 429 || chamada.status >= 500 ? 503 : 502, { erro: 'ia' });
-  if (!chamada.recusou && !chamada.resposta) return responder(502, { erro: 'ia' });
-  const resposta = chamada.resposta ? aparar(chamada.resposta) : RECUSA;
+  if (!chamada.resposta) return responder(502, { erro: 'ia' });
+  const resposta = aparar(chamada.resposta);
   if (resposta.fora_do_tema) await marcarFalta(faltas, sessao, pessoa);
   await guardar(guarda, sessao, turnos, resposta);
   return responder(200, resposta);

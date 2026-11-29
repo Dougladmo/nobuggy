@@ -1,0 +1,17 @@
+http:
+  routers:
+    https-nobuggy-hermes:
+      rule: "Host(`nobuggy-hermes.sow6zh.easypanel.host`) && (Path(`/v1/chat/completions`) || Path(`/health`))"
+      priority: 1000
+      service: nobuggy-hermes
+      entryPoints: [https]
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: nobuggy-hermes.sow6zh.easypanel.host
+  services:
+    nobuggy-hermes:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://nobuggy-hermes:8642/"
