@@ -167,7 +167,7 @@ describe("envio pelo Resend", () => {
   const corpos = (chamada: ReturnType<typeof resposta>) =>
     chamada.mock.calls.map(([, init]) => JSON.parse(String(init.body)));
 
-  it("manda o aviso para a equipe e depois a confirmação para quem escreveu", async () => {
+  it("manda o aviso para o Gmail da equipe (contato@nobuggy.com.br não existe) e depois a confirmação para quem escreveu", async () => {
     vi.stubEnv("RESEND_API_KEY", "re_teste");
     const chamada = resposta(true, true);
     vi.stubGlobal("fetch", chamada);
@@ -179,14 +179,14 @@ describe("envio pelo Resend", () => {
     );
     const [equipe, confirmacao] = corpos(chamada);
     expect(equipe).toMatchObject({
-      to: ["contato@nobuggy.com.br"],
+      to: ["douglasdmoliver@gmail.com"],
       reply_to: "ana@exemplo.com",
       subject: "Ana escreveu pelo site",
     });
     expect(equipe.html).toContain("Quero um site.");
     expect(confirmacao).toMatchObject({
       to: ["ana@exemplo.com"],
-      reply_to: "contato@nobuggy.com.br",
+      reply_to: "douglasdmoliver@gmail.com",
       subject: "Sua mensagem chegou na NoBuggy",
     });
     expect(confirmacao.html).not.toContain("Quero um site.");

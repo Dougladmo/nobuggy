@@ -41,7 +41,7 @@ export type ResultadoContato =
   | { ok: false; motivo: "dados" | "envio" }
   | Recusa;
 
-const EQUIPE = "contato@nobuggy.com.br";
+const EQUIPE = "douglasdmoliver@gmail.com";
 
 const mandar = (
   chave: string,
