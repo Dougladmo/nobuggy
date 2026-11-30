@@ -21,6 +21,14 @@ describe('site só no Next, sem resto do Vite nem das funções da Vercel', () =
     );
   });
 
+  it('o deploy na Vercel usa o build do Next, e não o preset do Vite que procura a pasta dist', () => {
+    const caminho = join(RAIZ, 'vercel.json');
+    expect(existsSync(caminho)).toBe(true);
+    const config: unknown = JSON.parse(readFileSync(caminho, 'utf8'));
+    expect(config).toMatchObject({ framework: 'nextjs' });
+    expect(config).not.toHaveProperty('outputDirectory');
+  });
+
   it('nenhum código em src/ ou app/ lê import.meta.env', () => {
     expect(ARQUIVOS.length).toBeGreaterThan(0);
     expect(contendo(/import\.meta\.env/)).toEqual([]);
