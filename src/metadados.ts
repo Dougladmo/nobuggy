@@ -7,7 +7,7 @@ const IMAGEM = {
   url: `${SITE}/og-image.png`,
   width: 1200,
   height: 630,
-  alt: 'NoBuggy: Inteligência que simplifica.',
+  alt: 'NoBuggy: agentes de IA, sistemas web e apps sob medida.',
 };
 
 export const metadadosDe = ({ titulo, descricao, caminho, indexar }: Pagina): Metadata => ({

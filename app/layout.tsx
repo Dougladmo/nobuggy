@@ -11,7 +11,14 @@ const FONTES =
 
 export const metadata = {
   ...metadadosDe(PAGINAS.home),
-  icons: { icon: { url: '/simbolo-catavento.svg', type: 'image/svg+xml' }, apple: '/apple-touch-icon.png' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/simbolo-catavento.svg', type: 'image/svg+xml' },
+      { url: '/icone-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export const viewport: Viewport = { themeColor: '#07060b' };

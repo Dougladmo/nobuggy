@@ -19,7 +19,7 @@ const PoliticasPrivacidadePage = () => {
         <p>
           A NoBuggy, estúdio de IA, software e design, é a controladora dos dados tratados neste site. A razão social é{' '}
           {EMPRESA.razaoSocial}, CNPJ {EMPRESA.cnpj}, com sede na {EMPRESA.endereco}. Para qualquer assunto
-          de privacidade, fale com a gente em <a href="mailto:contato@nobuggy.com.br">contato@nobuggy.com.br</a>.
+          de privacidade, fale conosco em <a href="mailto:contato@nobuggy.com.br">contato@nobuggy.com.br</a>.
         </p>
 
         <h2>2. O que coletamos</h2>

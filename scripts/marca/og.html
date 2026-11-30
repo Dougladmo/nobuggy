@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Sora:wght@500&family=JetBrains+Mono:wght@500&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(circle at 78% 34%, rgba(122, 53, 232, .28), transparent 34%),
+      radial-gradient(rgba(244, 241, 248, .07) 1px, transparent 1.4px) 0 0 / 24px 24px,
+      #07060b;
+    color: #f4f1f8;
+  }
+  .marca { position: absolute; left: 80px; top: 72px; display: flex; align-items: center; gap: 20px; }
+  .marca span { font: 500 40px/1 "Sora", sans-serif; letter-spacing: -.02em; }
+  h1 {
+    position: absolute; left: 80px; top: 196px;
+    font: 800 86px/1.02 "Bricolage Grotesque", sans-serif; letter-spacing: -.045em;
+  }
+  h1 em { font-style: normal; color: #ea2c84; display: block; }
+  p {
+    position: absolute; left: 80px; top: 392px; width: 640px;
+    font: 500 26px/1.4 "Sora", sans-serif; color: #a59db6; letter-spacing: -.01em;
+  }
+  .linha {
+    position: absolute; left: 80px; bottom: 74px;
+    font: 500 22px/1 "JetBrains Mono", monospace; letter-spacing: .18em; color: #a59db6;
+  }
+  .simbolo { position: absolute; right: 80px; bottom: 72px; }
+</style>
+</head>
+<body>
+  <div class="marca">
+    <svg width="52" height="52" viewBox="0 0 26 26"><rect fill="#3D63F0" width="14" height="10"/><rect fill="#7A35E8" x="16" width="10" height="14"/><rect fill="#EA2C84" y="12" width="10" height="14"/><rect fill="#F77A3F" x="12" y="16" width="14" height="10"/></svg>
+    <span>NoBuggy</span>
+  </div>
+  <h1>Inteligência que <em>simplifica.</em></h1>
+  <p>Agentes de IA, sistemas web e apps sob medida, da ideia à produção.</p>
+  <div class="linha">IA · SOFTWARE · DESIGN</div>
+  <svg class="simbolo" width="250" height="250" viewBox="0 0 26 26"><rect fill="#3D63F0" width="14" height="10"/><rect fill="#7A35E8" x="16" width="10" height="14"/><rect fill="#EA2C84" y="12" width="10" height="14"/><rect fill="#F77A3F" x="12" y="16" width="14" height="10"/></svg>
+</body>
+</html>

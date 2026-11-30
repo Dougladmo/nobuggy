@@ -8,9 +8,9 @@ export type Pagina = {
 export const PAGINAS = {
   home: {
     caminho: '/',
-    titulo: 'NoBuggy · Estúdio de IA, software e design',
+    titulo: 'NoBuggy | Agentes de IA, sistemas web e apps sob medida',
     descricao:
-      'Agentes de IA, sistemas web, apps, cloud e imóveis em 3D. Estúdio de IA, software e design que leva o seu processo da ideia ao sistema em produção.',
+      'Estúdio de IA, software e design. Criamos agentes de IA, sistemas web, apps e tours 3D de imóveis, da ideia à produção. Fale com a equipe.',
     indexar: true,
   },
   privacidade: {
