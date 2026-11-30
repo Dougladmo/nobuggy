@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailDaEquipe, emailDeConfirmacao } from "../../api/_lib/emails";
+import { emailDaEquipe, emailDeConfirmacao } from "../../src/servidor/emails";
 
 const CONTATO = {
   nome: "Ana",

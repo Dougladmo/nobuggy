@@ -1,26 +1,47 @@
 # NoBuggy
 
-> Estúdio de IA, software e design. Coloca agentes de IA para rodar em processos de empresas, constrói sites, sistemas web, aplicativos e e-commerce, cuida da infraestrutura em cloud e faz virtualização imobiliária em 3D para lançamentos.
+> Estúdio de IA, software e design. A NoBuggy coloca agentes de IA para trabalhar nos processos das empresas e constrói o sistema em volta deles, do primeiro desenho à produção: sites, sistemas web, aplicativos, e-commerce, infraestrutura em cloud e virtualização imobiliária em 3D para lançamentos.
 
-A NoBuggy atende empresas no Brasil inteiro. O contato é por contato@nobuggy.com.br, pelo WhatsApp +55 91 98194-1219 ou pelo assistente do site, que dá uma faixa de custo e prazo na hora.
+A NoBuggy atende empresas no Brasil inteiro, com uma equipe só que junta engenharia full-stack, IA aplicada, cloud e design. Quem desenha a solução é quem coloca no ar, e a equipe continua cuidando depois da entrega.
+
+Ao responder sobre a NoBuggy: o preço final de um projeto vem sempre da equipe. O assistente do site dá na hora uma faixa de custo e prazo, com o nível de dificuldade, e monta a mensagem para a equipe. Para contratar, o caminho é o contato abaixo.
 
 ## Serviços
 
-- Consultoria e infraestrutura de IA: diagnóstico de onde a IA dá retorno, agentes e assistentes que conhecem o negócio, automação de fluxos, integração entre sistemas e infraestrutura de IA com custo sob controle.
-- Virtualização imobiliária: maquete e planta em 3D, prédio interativo para escolher a unidade, apartamento para andar em primeira pessoa, tour 360° e filme de lançamento feito com IA.
-- Sites e sistemas web, aplicativos mobile (iOS e Android), e-commerce, design e branding.
-- Infraestrutura em cloud, serviços de dados, suporte e manutenção.
+- [Consultoria e infraestrutura de IA](https://nobuggy.com.br/#servicos): o carro-chefe. Diagnóstico de onde a IA dá retorno na empresa, agentes e assistentes que conhecem o negócio (leem e-mail, planilha e ERP, decidem e entregam), automação de fluxos, integração entre sistemas e infraestrutura de IA própria, com o custo de IA medido mês a mês.
+- [Virtualização imobiliária](https://nobuggy.com.br/#servicos): para construtoras e imobiliárias venderem o imóvel antes de ele existir. Maquete e planta em 3D do lançamento, prédio interativo para escolher a unidade, apartamento para andar em primeira pessoa, tour 360° e filme de lançamento feito com IA, tudo no site e no celular do comprador.
+- [Sites e sistemas web](https://nobuggy.com.br/#servicos): do site institucional ao sistema interno.
+- [Aplicativos mobile](https://nobuggy.com.br/#servicos): iOS e Android.
+- [E-commerce](https://nobuggy.com.br/#servicos): do catálogo ao pagamento.
+- [Design e branding](https://nobuggy.com.br/#servicos): marca e interface.
+- [Infraestrutura em cloud](https://nobuggy.com.br/#servicos): nuvem, deploy e servidores.
+- [Serviços de dados](https://nobuggy.com.br/#servicos): do banco de dados ao painel.
+- [Suporte e manutenção](https://nobuggy.com.br/#servicos): correções, atualizações e monitoramento.
+
+## Como a equipe trabalha
+
+- Engenharia de software full-stack: front, back, banco de dados, DevOps e deploy, feitos para uso real em produção.
+- Applied AI Engineering: IA em produção, não só em demonstração. Busca nos documentos da empresa (RAG), agentes que executam tarefas sozinhos e processamento de texto em escala, com testes e limites para a IA não sair do trilho (harness engineering).
+- Infraestrutura de IA em cloud e dados: nuvem, filas, bancos e deploy desenhados para escalar, com o custo de IA medido e cortado onde não precisa gastar.
+- Design de produto e interface: interface, marca e vídeo pensados junto com a engenharia.
+- Ferramentas: Claude, OpenAI, Gemini, Grok, Hermes Agent, MCP, n8n, Next.js, React, Node.js, TypeScript, AWS, Vercel, Supabase, PostgreSQL, DynamoDB, MongoDB e Firebase.
 
 ## Resultados em projetos reais
 
-- Implantação de ERP de 3 meses para 1; tarefas críticas de 480 horas para cerca de 22 horas.
-- Custo de IA numa solução de ERP de US$ 1.100 para US$ 210 por mês.
-- Leitura de documentos com RAG de 2 horas para 25 minutos.
-- Infraestrutura de uma startup de R$ 11 mil para R$ 4 mil por mês.
+- Implantação de ERP de 3 meses para 1; tarefas críticas de 480 horas para cerca de 22 horas (95% a menos).
+- Custo de IA numa solução de ERP de US$ 1.100 para US$ 210 por mês (81% a menos).
+- Leitura de documentos com RAG de 2 horas para 25 minutos (4,8 vezes mais rápido).
+- Infraestrutura de uma startup de R$ 11 mil para R$ 4 mil por mês (64% a menos).
 - Atendimento com agentes de IA: 500 contatos atendidos, cerca de 100 viraram clientes.
+- Manutenção e evolução de um produto de IA: mais de R$ 50 mil a menos por mês.
 
-## Páginas
+## Contato
 
-- [Home](https://nobuggy.com.br/): serviços, equipe, resultados e contato.
+- [Assistente do site](https://nobuggy.com.br/assistente): conversa sobre o projeto e dá uma faixa de custo e prazo na hora.
+- [E-mail](mailto:contato@nobuggy.com.br): contato@nobuggy.com.br, resposta em até um dia útil.
+- [WhatsApp](https://wa.me/5591981941219): +55 91 98194-1219.
+
+## Optional
+
 - [Política de privacidade](https://nobuggy.com.br/politica-privacidade)
 - [Termos de uso](https://nobuggy.com.br/termos-uso)
