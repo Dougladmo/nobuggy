@@ -4,6 +4,7 @@ import baseUrl from '../home/base.js?url';
 import logosUrl from '../home/logos.js?url';
 import filmeUrl from '../home/filme.js?url';
 import figurasUrl from '../home/figuras.js?url';
+import resultadosUrl from '../home/resultados.js?url';
 import Seo from '../components/Seo';
 import { enviarContato, iniciarModo, montarChat } from '../assistente/chat';
 import { ASSISTENTE_LIGADO } from '../assistente/ligado';
@@ -14,6 +15,7 @@ const SCRIPTS = [
   { src: logosUrl, module: false },
   { src: filmeUrl, module: false },
   { src: figurasUrl, module: true },
+  { src: resultadosUrl, module: false },
 ];
 
 let iniciada = false;
