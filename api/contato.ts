@@ -8,8 +8,8 @@ export const DIA = 24 * 60 * MINUTO;
 export const REGRAS_CONTATO: Regra[] = [
   { nome: 'mail-ip-10m', vezes: 3, ms: 10 * MINUTO },
   { nome: 'mail-ip-dia', vezes: 10, ms: DIA },
-  { nome: 'mail-todos-dia', vezes: 15, ms: DIA, global: true },
-  { nome: 'mail-todos-mes', vezes: 180, ms: 30 * DIA, global: true },
+  { nome: 'mail-todos-dia', vezes: 50, ms: DIA, global: true },
+  { nome: 'mail-todos-mes', vezes: 1500, ms: 30 * DIA, global: true },
 ];
 
 const limitar = criarLimite(REGRAS_CONTATO);
@@ -30,23 +30,29 @@ const Mensagem = z.object({
 
 export type Envio = (dados: { nome: string; email: string; assunto: string; mensagem: string }) => Promise<boolean>;
 
-export const enviarPeloEmailJs: Envio = (dados) =>
-  fetch('https://api.emailjs.com/api/v1.0/email/send', {
+const textoDoContato = ({ nome, email, assunto, mensagem }: Parameters<Envio>[0]) =>
+  `Nome: ${nome}\nE-mail: ${email}\nAssunto: ${assunto}\n\n${mensagem}`;
+
+export const enviarPeloResend: Envio = async (dados) => {
+  const chave = process.env.RESEND_API_KEY;
+  if (!chave) return false;
+  return fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${chave}` },
     body: JSON.stringify({
-      service_id: process.env.EMAILJS_SERVICE_ID || 'service_x4ku9gh',
-      template_id: process.env.EMAILJS_TEMPLATE_ID || 'template_anjjjpq',
-      user_id: process.env.EMAILJS_PUBLIC_KEY || 'knyaUvJ_eCpgcJXpX',
-      accessToken: process.env.EMAILJS_PRIVATE_KEY,
-      template_params: dados,
+      from: process.env.CONTATO_DE || 'Site NoBuggy <site@nobuggy.com.br>',
+      to: [process.env.CONTATO_PARA || 'contato@nobuggy.com.br'],
+      reply_to: dados.email,
+      subject: `Contato pelo site: ${dados.assunto || dados.nome}`,
+      text: textoDoContato(dados),
     }),
   }).then(
     (r) => r.ok,
     () => false,
   );
+};
 
-export const atender = async (request: Request, enviar: Envio = enviarPeloEmailJs) => {
+export const atender = async (request: Request, enviar: Envio = enviarPeloResend) => {
   const leitura = await lerPedido(request, 16_000);
   if (!leitura.ok) return leitura.resposta;
   const pedido = Mensagem.safeParse(leitura.dados);
