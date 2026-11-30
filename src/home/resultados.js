@@ -30,7 +30,6 @@
     const c = CASOS[i];
     sec.dataset.i = i;
     sec.querySelector(".rs-palco").style.setProperty("--c", `var(--${c.cor})`);
-    sec.querySelectorAll(".rs-lista li").forEach((li, k) => li.classList.toggle("on", k === i));
     $("rs-area").textContent = c.area;
     $("rs-chip").innerHTML = `<strong>${c.gN}</strong> ${c.g}`;
     $("rs-txt").textContent = c.txt;
@@ -41,19 +40,27 @@
 
   const quadro = (sec) => {
     const r = sec.getBoundingClientRect(), total = r.height - innerHeight;
-    const n = CASOS.length, s = cl(-r.top / total, 0, 0.9999) * n;
-    const i = Math.floor(s), u = s - i, c = CASOS[i];
+    if (r.top < innerHeight * 0.55) sec.classList.add("visto");
+    const n = CASOS.length, s = cl(-r.top / total, 0, 0.9999) * (n + 1);
+    const abre = reduz ? (s < 1 ? 1 : 0) : 1 - suave(cl((s - 0.55) / 0.4, 0, 1));
+    const ab = $("rs-abre");
+    ab.style.opacity = abre;
+    ab.style.transform = `translateY(${(abre - 1) * 40}px)`;
+    ab.style.visibility = abre > 0 ? "" : "hidden";
+    sec.querySelector(".rs-palco").style.setProperty("--brilho", 1 - abre * 0.6);
+    $("rs-prog").style.width = `${(s / (n + 1)) * 100}%`;
+    const i = Math.max(0, Math.floor(s) - 1), u = s < 1 ? 0 : s - 1 - i, c = CASOS[i];
     if (sec.dataset.i !== String(i)) montar(sec, i);
     const t = reduz ? 1 : ease(cl((u - ENTRA) / (CONTA - ENTRA), 0, 1));
     const v = c.de + (c.para - c.de) * t, maior = Math.max(c.de, c.para);
-    const largura = v / maior;
     const rotulo = t > 0.98 ? c.sub : cai(c) ? (t < 0.02 ? c.rA : `${c.rA} → ${c.rD}`) : c.rD;
     $("rs-grande").innerHTML = `${c.fmt(v)}<small>${rotulo}</small>`;
-    $("rs-barra").style.width = `${largura * 100}%`;
-    $("rs-prog").style.width = `${(s / n) * 100}%`;
-    const entra1 = reduz || i === 0 ? 1 : suave(cl(u / 0.12, 0, 1));
-    const entra2 = reduz || i === 0 ? 1 : suave(cl((u - 0.05) / 0.14, 0, 1));
+    $("rs-barra").style.width = `${(v / maior) * 100}%`;
+    const antes = s < 1 ? 0 : 1;
+    const entra1 = reduz ? antes : suave(cl(u / 0.12, 0, 1)) * antes;
+    const entra2 = reduz ? antes : suave(cl((u - 0.05) / 0.14, 0, 1)) * antes;
     const sai = reduz || i === n - 1 ? 1 : 1 - suave(cl((u - SAI) / (1 - SAI), 0, 1));
+    $("rs-in").style.visibility = antes ? "" : "hidden";
     troca($("rs-troca"), entra1, sai);
     troca($("rs-troca2"), entra2, sai);
     $("rs-barra").style.opacity = Math.min(entra1, sai);
