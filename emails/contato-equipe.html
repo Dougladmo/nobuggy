@@ -3,38 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>Novo contato pelo site</title>
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>Contato pelo site</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Comfortaa:wght@700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+a{color:inherit}
+@media (max-width:600px){.miolo{padding-left:24px!important;padding-right:24px!important}.titulo{font-size:30px!important}.acoes{width:100%!important}.botao{display:block!important;width:100%!important}.vao{display:block!important;height:12px!important;width:auto!important}}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#f1eff5;">
-<div style="display:none;max-height:0;overflow:hidden;">{{nome}} escreveu pelo site: {{assunto}}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1eff5;">
-<tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#ffffff;border-radius:16px;overflow:hidden;">
-<tr><td style="background-color:#07060b;padding:28px 32px;">
-<div style="font-family:'Comfortaa','Manrope','Helvetica Neue',Arial,sans-serif;font-size:22px;font-weight:700;color:#f4f1f8;letter-spacing:-0.3px;">NoBuggy</div>
-<div style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;color:#a59db6;padding-top:6px;">Novo contato pelo site</div>
+<body style="margin:0;padding:0;background-color:#07060b;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">{{nome}} escreveu pelo site. {{assunto}}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#07060b;">
+<tr><td align="center" style="padding:40px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+<tr><td class="miolo" style="padding:0 40px 28px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="padding-right:10px;"><img src="https://nobuggy.com.br/apple-touch-icon.png" width="30" height="30" alt="" style="display:block;border:0;border-radius:2px;"></td>
+<td style="font-family:'Comfortaa','Manrope','Helvetica Neue',Arial,sans-serif;font-size:21px;font-weight:700;color:#f4f1f8;letter-spacing:-0.2px;">NoBuggy</td>
+</tr></table>
 </td></tr>
-<tr><td style="padding:0;line-height:0;font-size:0;">
+<tr><td style="padding:0;font-size:0;line-height:0;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td height="4" style="background-color:#3d63f0;"></td><td height="4" style="background-color:#7a35e8;"></td><td height="4" style="background-color:#ea2c84;"></td><td height="4" style="background-color:#f77a3f;"></td>
+<td height="3" width="25%" style="background-color:#3d63f0;"></td><td height="3" width="25%" style="background-color:#7a35e8;"></td><td height="3" width="25%" style="background-color:#ea2c84;"></td><td height="3" width="25%" style="background-color:#f77a3f;"></td>
 </tr></table>
 </td></tr>
-<tr><td style="padding:32px;font-family:'Helvetica Neue',Arial,sans-serif;color:#191624;">
-<h1 style="margin:0 0 24px;font-size:22px;line-height:1.3;font-weight:700;color:#07060b;">{{nome}} quer conversar</h1>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:15px;line-height:1.5;">
-<tr><td style="padding:10px 0;border-bottom:1px solid #ece9f2;width:90px;color:#6f6880;">Nome</td><td style="padding:10px 0;border-bottom:1px solid #ece9f2;font-weight:600;">{{nome}}</td></tr>
-<tr><td style="padding:10px 0;border-bottom:1px solid #ece9f2;color:#6f6880;">E-mail</td><td style="padding:10px 0;border-bottom:1px solid #ece9f2;"><a href="mailto:{{email}}" style="color:#3d63f0;text-decoration:none;font-weight:600;">{{email}}</a></td></tr>
-<tr><td style="padding:10px 0;border-bottom:1px solid #ece9f2;color:#6f6880;">Assunto</td><td style="padding:10px 0;border-bottom:1px solid #ece9f2;">{{assunto}}</td></tr>
-</table>
-<div style="margin:28px 0 8px;font-size:13px;color:#6f6880;text-transform:uppercase;letter-spacing:0.8px;">Mensagem</div>
-<div style="background-color:#f7f6fa;border-left:4px solid #ea2c84;border-radius:8px;padding:18px 20px;font-size:15px;line-height:1.6;color:#191624;white-space:pre-wrap;">{{mensagem}}</div>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;"><tr>
-<td style="background-color:#07060b;border-radius:10px;"><a href="mailto:{{email}}?subject=Re:%20{{assunto}}" style="display:inline-block;padding:14px 24px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">Responder {{nome}}</a></td>
+<tr><td class="miolo" style="background-color:#100e18;border:1px solid #2b2738;border-top:0;padding:40px 40px 44px;font-family:'Manrope','Helvetica Neue',Arial,sans-serif;color:#f4f1f8;">
+<h1 class="titulo" style="margin:0 0 20px;font-family:'Bricolage Grotesque','Avenir Next','Segoe UI',Arial,sans-serif;font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-1.2px;color:#f4f1f8;">{{nome}} escreveu pelo site</h1>
+<p style="margin:0 0 28px;font-size:16px;line-height:1.6;color:#a59db6;">Responder este e-mail manda a resposta direto para <a href="mailto:{{email}}" style="color:#f4f1f8;font-weight:600;text-decoration:underline;text-decoration-color:#ea2c84;">{{email}}</a>.</p>
+{{#assunto}}<p style="margin:0 0 12px;font-family:'Bricolage Grotesque','Avenir Next','Segoe UI',Arial,sans-serif;font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-0.3px;color:#f4f1f8;">{{assunto}}</p>{{/assunto}}
+<div style="border-left:3px solid #ea2c84;padding:4px 0 4px 20px;font-size:16px;line-height:1.65;color:#f4f1f8;white-space:pre-wrap;">{{mensagem}}</div>
+<table class="acoes" role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:36px;"><tr>
+<td class="botao" style="background-color:#f4f1f8;border-radius:2px;border-bottom:3px solid #ea2c84;"><a href="mailto:{{email}}?subject=Re:%20{{assunto}}" style="display:block;padding:14px 22px;font-family:'Manrope','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;color:#07060b;text-decoration:none;text-align:center;">Responder {{nome}}</a></td>
 </tr></table>
-<p style="margin:16px 0 0;font-size:13px;color:#6f6880;">Ou só clique em responder: a resposta vai direto para {{email}}.</p>
 </td></tr>
-<tr><td style="padding:20px 32px;background-color:#f7f6fa;font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;color:#8a8399;">Enviado pelo formulário de nobuggy.com.br</td></tr>
+<tr><td class="miolo" style="padding:24px 40px 0;font-family:'Manrope','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.6;color:#a59db6;">Mensagem enviada pelo formulário de contato de nobuggy.com.br.</td></tr>
 </table>
 </td></tr>
 </table>
