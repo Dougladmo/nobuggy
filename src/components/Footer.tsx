@@ -1,3 +1,5 @@
+'use client';
+
 import { abrirPreferencias } from '../consentimento/store';
 import { EMPRESA } from '../empresa';
 

@@ -1,4 +1,5 @@
-import { Historico, type TurnoGuardado } from '../../api/_lib/formato';
+import { carregarConversa } from '@/app/acoes';
+import type { TurnoGuardado } from '../compartilhado/formato';
 
 const CHAVE = 'nb-assistente-sessao';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -35,11 +36,8 @@ export const alterna = (turnos: TurnoGuardado[]) =>
   turnos.length % 2 === 0 && turnos.every((t, i) => t.role === (i % 2 === 0 ? 'user' : 'assistant'));
 
 export const carregarHistorico = (sessao: string): Promise<TurnoGuardado[]> =>
-  fetch('/api/conversa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sessao }) }).then(
-    async (r) => {
-      const lido = Historico.safeParse(r.ok ? await r.json().catch(() => null) : null);
-      return lido.success && alterna(lido.data.turnos) ? lido.data.turnos : [];
-    },
+  carregarConversa(sessao).then(
+    (r) => (r.ok && alterna(r.turnos) ? r.turnos : []),
     () => [],
   );
 

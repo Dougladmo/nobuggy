@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ALMA, INSTRUCOES_DO_SITE, aparar, instrucoesDoSite } from '../../api/_lib/harness';
-import type { ItemDoCatalogo } from '../../api/_lib/catalogo';
+import { ALMA, INSTRUCOES_DO_SITE, aparar, instrucoesDoSite } from '../../src/servidor/harness';
+import type { ItemDoCatalogo } from '../../src/compartilhado/catalogo';
 
 const CATALOGO: ItemDoCatalogo[] = [
   { id: 'tour-casa', tipo: 'interativo', titulo: 'Tour 3D de uma casa', quando_mostrar: 'pessoa fala de imóvel', url: '/exemplos/casa.html' },
