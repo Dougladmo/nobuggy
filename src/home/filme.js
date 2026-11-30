@@ -5,7 +5,7 @@
   const CENAS = [
     { id: "01-abertura", nome: "Abertura", peso: 2.1, linger: 0.12, quieto: 0.62, sai: 0.8, foco: "68%" },
     { id: "02-agentes", nome: "IA", peso: 3.0, linger: 0.06, quieto: 0.66, sai: 0.8, foco: "30%" },
-    { id: "03-imoveis", nome: "Imóveis", peso: 3.4, linger: 0.06, quieto: 0.74, sai: 0.8, foco: "66%" },
+    { id: "03-imoveis", nome: "Imóveis", peso: 6.6, vai: 0.18, linger: 0.06, quieto: 0.74, sai: 0.8, foco: "66%" },
     { id: "04-sistemas", nome: "Sistemas", peso: 3.6, linger: 0.06, quieto: 0.7, sai: 0.8, foco: "64%" },
     { id: "05-equipe", nome: "Equipe", peso: 2.5, linger: 0.06, quieto: 0.56, sai: 0.8, foco: "33%" },
     { id: "06-convite", nome: "Convite", peso: 2.0, linger: 0.34, quieto: 0.7, foco: "68%" },
@@ -636,7 +636,7 @@
 
   const VID = CENAS.map(() => ({ el: null, url: "", ac: null, dur: 0, pintou: 0, img: null, livre: false, carregando: false }));
   const PL = { el: film.querySelector(".planta"), v: film.querySelector(".planta video"), ok: false, livre: false, solta: false, g: 0, g0: 0, x0: 0, arr: -1, op: -1, caixa: "" };
-  const TRANS = 4, QUADRO = { l: 450, x: 233, y: 176.4, s: 47.84 }, vela = (u) => (PL.ok ? ss((u - 0.58) / 0.04) : 0);
+  const TRANS = 4, QUADRO = { l: 730, x: 326.2, y: 285.6, s: 71.73 }, vela = (u) => (PL.ok ? ss((u - 0.58) / 0.04) : 0);
   const planta = (u, t) => {
     if (!PL.el) return;
     const k = ss((u - 0.62) / 0.12), op = vela(u) * (1 - ss((u - 0.8) / 0.06)), solta = op > 0.5 && k >= 1;
@@ -648,7 +648,7 @@
     if (caixa !== PL.caixa) { const [x, y, l] = caixa.split("|"); Object.assign(PL.el.style, { left: `${x}px`, top: `${y}px`, width: `${l}px` }); PL.caixa = caixa; }
     const d = PL.v.duration || 0;
     if (!d || PL.v.seeking) return;
-    const alvoT = k < 1 ? k * TRANS : TRANS + PL.g * (d - TRANS - 0.04);
+    const giro = PL.g + cl((u - 0.74) / 0.06, 0, 1) / 2, alvoT = k < 1 ? k * TRANS : TRANS + fr(giro) * (d - TRANS - 0.04);
     if (Math.abs(PL.v.currentTime - alvoT) > 0.02) PL.v.currentTime = alvoT;
   };
   const carregarPlanta = () => {
@@ -658,12 +658,18 @@
     PL.v.preload = "auto";
     PL.v.src = "/imoveis/maquete.mp4";
   };
-  const girar = (g) => { PL.g = g - Math.floor(g); PL.el.setAttribute("aria-valuenow", String(Math.round(PL.g * 100))); chamar(); };
+  const girar = (g) => { PL.g = fr(g); PL.el.setAttribute("aria-valuenow", String(Math.round(PL.g * 100))); chamar(); };
   const BASES = /\/preview\//.test(location.pathname) ? ["../", ""] : ["", "../"];
   let base = "", man = null, alvo = 0, atual = 0, pedido = false, ultAtivo = -1, ultP = -1, ultCap = "";
   const ops = layers.map(() => -1);
   layers.forEach((l, i) => l.style.setProperty("--foco", CENAS[i].foco || "50%"));
-  const prog = (i, s) => { const c = CENAS[i]; return ss((s - c.ini) / c.peso / (1 - c.linger)); };
+  const IMO = [[1.769, 0.58], [2, 0.62], [3.7, 0.74], [5.7, 0.8], [6.204, 1]];
+  const imo = (x) => {
+    if (x <= IMO[0][0]) return ss(x / 3.196);
+    const n = IMO.findIndex(([px]) => px >= x), [x0, u0] = IMO[Math.max(n, 1) - 1], [x1, u1] = IMO[n < 0 ? IMO.length - 1 : n];
+    return n < 0 ? 1 : lerp(u0, u1, (x - x0) / (x1 - x0));
+  };
+  const prog = (i, s) => { const c = CENAS[i]; return i === 2 ? imo(s - c.ini) : ss((s - c.ini) / c.peso / (1 - c.linger)); };
   const opac = (i, s) => (i === 0 ? 1 : ss((s - (CENAS[i].ini - FADE)) / FADE));
   const ativo = (s) => { for (let i = 0; i < N; i++) if (s < CENAS[i].fim) return i; return N - 1; };
   const rotulo = () => {
@@ -813,7 +819,7 @@
   }
   btns.forEach((el, i) => el.addEventListener("click", () => {
     const c = CENAS[i], topo = film.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: topo + (c.ini + c.peso * (i ? 0.35 : 0)) * stage.offsetHeight + 1, behavior: QUIETO ? "auto" : "smooth" });
+    scrollTo({ top: topo + (c.ini + c.peso * (c.vai ?? (i ? 0.35 : 0))) * stage.offsetHeight + 1, behavior: QUIETO ? "auto" : "smooth" });
   }));
   if (document.fonts && document.fonts.load) document.fonts.load("700 60px Comfortaa").then(() => { if (!film.isConnected) return; MARCA = null; chamar(); }, () => {});
   const manifesto = (b) => fetch(`${b}cenas/v11/manifest.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null), () => null).catch(() => null);
