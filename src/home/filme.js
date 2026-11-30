@@ -636,7 +636,7 @@
 
   const VID = CENAS.map(() => ({ el: null, url: "", ac: null, dur: 0, pintou: 0, img: null, livre: false, carregando: false }));
   const PL = { el: film.querySelector(".planta"), v: film.querySelector(".planta video"), ok: false, livre: false, solta: false, g: 0, g0: 0, x0: 0, arr: -1, op: -1, caixa: "" };
-  const TRANS = 4, QUADRO = { l: 730, x: 326.2, y: 285.6, s: 71.73 }, vela = (u) => (PL.ok ? ss((u - 0.58) / 0.04) : 0);
+  const TRANS = 4, QUADRO = { l: 2190, x: 978.6, y: 856.8, s: 215.19 }, vela = (u) => (PL.ok ? ss((u - 0.58) / 0.04) : 0);
   const planta = (u, t) => {
     if (!PL.el) return;
     const k = ss((u - 0.62) / 0.12), op = vela(u) * (1 - ss((u - 0.8) / 0.06)), solta = op > 0.5 && k >= 1;

@@ -1,15 +1,18 @@
 import { z } from 'zod';
 import { lerPedido, recusaDoLimite, responder } from './_lib/http.js';
-import { criarLimite, ipDe } from './_lib/limite.js';
+import { criarLimite, ipDe, type Regra } from './_lib/limite.js';
 
 const MINUTO = 60_000;
-const DIA = 24 * 60 * MINUTO;
+export const DIA = 24 * 60 * MINUTO;
 
-const limitar = criarLimite([
+export const REGRAS_CONTATO: Regra[] = [
   { nome: 'mail-ip-10m', vezes: 3, ms: 10 * MINUTO },
   { nome: 'mail-ip-dia', vezes: 10, ms: DIA },
-  { nome: 'mail-todos-dia', vezes: 200, ms: DIA, global: true },
-]);
+  { nome: 'mail-todos-dia', vezes: 10, ms: DIA, global: true },
+  { nome: 'mail-todos-mes', vezes: 90, ms: 30 * DIA, global: true },
+];
+
+const limitar = criarLimite(REGRAS_CONTATO);
 
 const umaLinha = (limite: number) =>
   z
@@ -27,13 +30,13 @@ const Mensagem = z.object({
 
 export type Envio = (dados: { nome: string; email: string; assunto: string; mensagem: string }) => Promise<boolean>;
 
-export const enviarPeloEmailJs: Envio = (dados) =>
+const enviarTemplate = (templateId: string, dados: Parameters<Envio>[0]) =>
   fetch('https://api.emailjs.com/api/v1.0/email/send', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       service_id: process.env.EMAILJS_SERVICE_ID || 'service_x4ku9gh',
-      template_id: process.env.EMAILJS_TEMPLATE_ID || 'template_anjjjpq',
+      template_id: templateId,
       user_id: process.env.EMAILJS_PUBLIC_KEY || 'knyaUvJ_eCpgcJXpX',
       accessToken: process.env.EMAILJS_PRIVATE_KEY,
       template_params: dados,
@@ -42,6 +45,13 @@ export const enviarPeloEmailJs: Envio = (dados) =>
     (r) => r.ok,
     () => false,
   );
+
+export const enviarPeloEmailJs: Envio = async (dados) => {
+  const chegou = await enviarTemplate(process.env.EMAILJS_TEMPLATE_ID || 'template_anjjjpq', dados);
+  const confirmacao = process.env.EMAILJS_TEMPLATE_CONFIRMACAO_ID;
+  if (chegou && confirmacao) await enviarTemplate(confirmacao, dados);
+  return chegou;
+};
 
 export const atender = async (request: Request, enviar: Envio = enviarPeloEmailJs) => {
   const leitura = await lerPedido(request, 16_000);
