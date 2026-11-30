@@ -318,7 +318,7 @@
   ].map(([x, z, w, d, h, cor], n) => ({ x, z, w, d, h, cor, n }));
   const CAIXAS_PAREDE = PAREDES.map(([x1, z1, x2, z2, h]) => ({ x: Math.min(x1, x2) - 0.06, z: Math.min(z1, z2) - 0.06, w: Math.abs(x2 - x1) + 0.12, d: Math.abs(z2 - z1) + 0.12, h: h * 1.15, cor: PAREDE, n: 0 }));
   const vista = (u, t) => {
-    const tilt = ss((u - 0.3) / 0.28), e = lerp(Math.PI / 2, 0.98, tilt), th = lerp(0, -0.42, tilt) + 0.06 * Math.sin(t * 0.25) * ss((u - 0.55) / 0.2);
+    const tilt = ss((u - 0.3) / 0.28), e = lerp(Math.PI / 2, 0.98, tilt), th = lerp(0, -0.361, tilt);
     const S = mob ? (W * 0.84) / 7.8 : Math.min(W * 0.5, H * 1.05) / 7.8;
     return { S, tilt, ce: Math.cos(th), se: Math.sin(th), sp: Math.sin(e), cp: Math.cos(e), cx: mob ? W * 0.5 : W * 0.67, cy: (mob ? H * 0.29 : H * 0.48) + tilt * S * 0.45 };
   };
@@ -349,7 +349,7 @@
   };
   const imoveis = (c, u, t) => {
     fundo(c);
-    const V = vista(u, t), kz = ss((u - 0.8) / 0.2), fora = 1 - ss(kz * 1.6), some = fora * (1 - vela(u)), ini = 1 - ss(u / 0.1);
+    const V = vista(u, t), kz = ss((u - 0.8) / 0.2), fora = 1 - ss(kz * 1.6), some = vela(u) < 1 ? fora : 0, ini = 1 - ss(u / 0.1);
     const bp = ss((u - 0.02) / 0.1) * (1 - ss((u - 0.46) / 0.14)), lb = ss((u - 0.16) / 0.08) * (1 - ss((u - 0.34) / 0.08)), fl = ss((u - 0.4) / 0.16) * some, hw = ss((u - 0.32) / 0.2);
     grade(c, t, 0.7 * (1 - V.tilt * 0.6) * fora);
     vinheta(c, 0.45);
@@ -390,11 +390,11 @@
       escrever(c, r.m2, m[0], m[1] + tam * 0.75, tam, rgba(AZUL, lb));
     });
     if (hw > 0 && some > 0) {
-      const chao = MOVEIS.filter((m) => m.h < 0.06), resto = MOVEIS.filter((m) => m.h >= 0.06).concat(CAIXAS_PAREDE);
+      const um = PL.ok ? Math.min(0.7, u + Math.max(0, u - 0.46)) : u, chao = MOVEIS.filter((m) => m.h < 0.06), resto = MOVEIS.filter((m) => m.h >= 0.06).concat(CAIXAS_PAREDE);
       chao.forEach((m) => caixa(c, V, m, ss((u - 0.44) / 0.1), fl));
       resto.map((b) => ({ b, z: pj(V, b.x + b.w / 2, 0, b.z + b.d / 2)[2] })).sort((a, b) => a.z - b.z).forEach(({ b }) => {
         const ehParede = b.cor === PAREDE;
-        caixa(c, V, b, ehParede ? hw : ss((u - 0.46 - b.n * 0.012) / 0.14), (ehParede ? hw : fl) * some);
+        caixa(c, V, b, ehParede ? hw : ss((um - 0.46 - b.n * 0.012) / 0.14), (ehParede ? hw : fl) * some);
       });
     }
     if (ini > 0) for (let i = 0; i < NP; i++) { const q = pj(V, ...parede(i)); c.fillStyle = rgba(AZUL, ini); c.fillRect(q[0] - 1.1, q[1] - 1.1, 2.2, 2.2); }
@@ -636,19 +636,19 @@
 
   const VID = CENAS.map(() => ({ el: null, url: "", ac: null, dur: 0, pintou: 0, img: null, livre: false, carregando: false }));
   const PL = { el: film.querySelector(".planta"), v: film.querySelector(".planta video"), ok: false, livre: false, solta: false, g: 0, g0: 0, x0: 0, arr: -1, op: -1, caixa: "" };
-  const TRANS = 3, LARG = 9.3, vela = (u) => (PL.ok ? ss((u - 0.56) / 0.06) : 0);
+  const TRANS = 4, QUADRO = { l: 450, x: 233, y: 176.4, s: 47.84 }, vela = (u) => (PL.ok ? ss((u - 0.58) / 0.04) : 0);
   const planta = (u, t) => {
     if (!PL.el) return;
-    const k = ss((u - 0.56) / 0.12), op = vela(u) * (1 - ss((u - 0.8) / 0.06)), solta = op > 0.5 && k >= 1;
+    const k = ss((u - 0.62) / 0.12), op = vela(u) * (1 - ss((u - 0.8) / 0.06)), solta = op > 0.5 && k >= 1;
     if (op !== PL.op) { PL.v.style.opacity = op; PL.el.classList.toggle("on", op > 0); PL.op = op; }
     if (solta !== PL.solta) { PL.el.classList.toggle("solta", solta); PL.el.tabIndex = solta ? 0 : -1; PL.solta = solta; }
     if (op <= 0) return;
     if (k < 1) PL.g = 0;
-    const V = vista(u, t), w = V.S * (mob ? LARG * 0.86 : LARG), h = (w * 700) / 960, caixa = `${(V.cx - w / 2).toFixed(1)}|${(V.cy - h / 2).toFixed(1)}|${w.toFixed(1)}`;
+    const V = vista(u, t), e = V.S / QUADRO.s, caixa = `${(V.cx - QUADRO.x * e).toFixed(1)}|${(V.cy - QUADRO.y * e).toFixed(1)}|${(QUADRO.l * e).toFixed(1)}`;
     if (caixa !== PL.caixa) { const [x, y, l] = caixa.split("|"); Object.assign(PL.el.style, { left: `${x}px`, top: `${y}px`, width: `${l}px` }); PL.caixa = caixa; }
     const d = PL.v.duration || 0;
     if (!d || PL.v.seeking) return;
-    const alvoT = k < 1 ? k * TRANS : TRANS + PL.g * (d - TRANS - 0.05);
+    const alvoT = k < 1 ? k * TRANS : TRANS + PL.g * (d - TRANS - 0.04);
     if (Math.abs(PL.v.currentTime - alvoT) > 0.02) PL.v.currentTime = alvoT;
   };
   const carregarPlanta = () => {
@@ -658,7 +658,7 @@
     PL.v.preload = "auto";
     PL.v.src = "/imoveis/maquete.mp4";
   };
-  const girar = (g) => { PL.g = cl(g); PL.el.setAttribute("aria-valuenow", String(Math.round(PL.g * 100))); chamar(); };
+  const girar = (g) => { PL.g = g - Math.floor(g); PL.el.setAttribute("aria-valuenow", String(Math.round(PL.g * 100))); chamar(); };
   const BASES = /\/preview\//.test(location.pathname) ? ["../", ""] : ["", "../"];
   let base = "", man = null, alvo = 0, atual = 0, pedido = false, ultAtivo = -1, ultP = -1, ultCap = "";
   const ops = layers.map(() => -1);
