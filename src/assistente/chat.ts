@@ -412,7 +412,7 @@ export const montarChat = (completo: boolean) => {
   }
   if (copiar) {
     copiar.onclick = () => {
-      if (!turnos.length) return falar('Assim que a gente conversar, eu te dou o link desta conversa para você voltar depois.');
+      if (!turnos.length) return falar('Assim que conversarmos, eu te dou o link desta conversa para você voltar depois.');
       navigator.clipboard.writeText(linkDaConversa(sessao)).then(
         () => (copiar.textContent = 'Link copiado'),
         () => falar(`Guarde este link para voltar à conversa: ${linkDaConversa(sessao)}`),
@@ -433,7 +433,7 @@ export const montarChat = (completo: boolean) => {
     .then(liberar);
 };
 
-const SO_MENSAGEM = 'Mande uma mensagem direto para a equipe. A gente responde em até um dia útil.';
+const SO_MENSAGEM = 'Mande uma mensagem direto para a equipe. Respondemos em até um dia útil.';
 
 export const iniciarModo = (ligado: boolean) => {
   const modo = document.getElementById('modo');

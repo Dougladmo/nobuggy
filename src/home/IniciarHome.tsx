@@ -32,8 +32,8 @@ const DICAS = {
 
 const RESPOSTA = {
   enviado: 'Mensagem enviada. A equipe responde em até um dia útil.',
-  limite: 'Muitos envios em pouco tempo. Tente de novo em alguns minutos ou chame a gente no WhatsApp.',
-  erro: 'Não foi possível enviar agora. Tente de novo ou chame a gente no WhatsApp.',
+  limite: 'Muitos envios em pouco tempo. Tente de novo em alguns minutos ou fale conosco no WhatsApp.',
+  erro: 'Não foi possível enviar agora. Tente de novo ou fale conosco no WhatsApp.',
 };
 
 type Estado = keyof typeof DICAS;
