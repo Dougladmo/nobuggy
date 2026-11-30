@@ -1,15 +1,18 @@
 import { z } from 'zod';
 import { lerPedido, recusaDoLimite, responder } from './_lib/http.js';
-import { criarLimite, ipDe } from './_lib/limite.js';
+import { criarLimite, ipDe, type Regra } from './_lib/limite.js';
 
 const MINUTO = 60_000;
-const DIA = 24 * 60 * MINUTO;
+export const DIA = 24 * 60 * MINUTO;
 
-const limitar = criarLimite([
+export const REGRAS_CONTATO: Regra[] = [
   { nome: 'mail-ip-10m', vezes: 3, ms: 10 * MINUTO },
   { nome: 'mail-ip-dia', vezes: 10, ms: DIA },
-  { nome: 'mail-todos-dia', vezes: 200, ms: DIA, global: true },
-]);
+  { nome: 'mail-todos-dia', vezes: 15, ms: DIA, global: true },
+  { nome: 'mail-todos-mes', vezes: 180, ms: 30 * DIA, global: true },
+];
+
+const limitar = criarLimite(REGRAS_CONTATO);
 
 const umaLinha = (limite: number) =>
   z

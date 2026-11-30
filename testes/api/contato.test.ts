@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { atender, type Envio } from '../../api/contato';
+import { atender, DIA, REGRAS_CONTATO, type Envio } from '../../api/contato';
 import { novoIp, pedido } from './apoio';
 
 const MSG = { nome: 'Ana', email: 'ana@exemplo.com', assunto: 'Site', mensagem: 'Quero um site.' };
@@ -57,5 +57,24 @@ describe('POST /api/contato', () => {
 
   it('falha do provedor de e-mail vira 502', async () => {
     expect((await atender(pedido(MSG), envioFalso(false))).status).toBe(502);
+  });
+});
+
+describe('limites do contato no plano grátis do EmailJS', () => {
+  const total = (nome: string) => REGRAS_CONTATO.find((r) => r.nome === nome);
+
+  it('cada IP envia no máximo 10 por dia', () => {
+    expect(total('mail-ip-dia')).toMatchObject({ vezes: 10, ms: DIA });
+  });
+
+  it('o site inteiro não passa de 180 por mês, abaixo dos 200 grátis', () => {
+    const mes = REGRAS_CONTATO.filter((r) => r.global && r.ms >= 30 * DIA);
+    expect(mes.length).toBeGreaterThan(0);
+    expect(Math.min(...mes.map((r) => r.vezes))).toBeLessThanOrEqual(180);
+  });
+
+  it('o site inteiro não gasta a cota do mês num dia só', () => {
+    expect(total('mail-todos-dia')).toMatchObject({ global: true, ms: DIA });
+    expect(total('mail-todos-dia')?.vezes).toBeLessThanOrEqual(20);
   });
 });
