@@ -49,6 +49,7 @@
     ab.style.visibility = abre > 0 ? "" : "hidden";
     sec.querySelector(".rs-palco").style.setProperty("--brilho", 1 - abre * 0.6);
     $("rs-prog").style.width = `${(s / (n + 1)) * 100}%`;
+    $("rs-prog").parentElement.style.setProperty("--prog", 1 - suave(cl((s - n - 0.75) / 0.2, 0, 1)));
     const i = Math.max(0, Math.floor(s) - 1), u = s < 1 ? 0 : s - 1 - i, c = CASOS[i];
     if (sec.dataset.i !== String(i)) montar(sec, i);
     const t = reduz ? 1 : ease(cl((u - ENTRA) / (CONTA - ENTRA), 0, 1));
