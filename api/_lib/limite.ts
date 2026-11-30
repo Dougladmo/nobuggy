@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 
 export type Regra = { nome: string; vezes: number; ms: number; global?: boolean };
@@ -22,14 +21,17 @@ const contadorNaMemoria = (regra: Regra): Contador => {
   };
 };
 
-const contadorNoRedis = (redis: Redis, regra: Regra): Contador => {
-  const limite = new Ratelimit({
-    redis,
-    prefix: `nb:${regra.nome}`,
-    limiter: Ratelimit.slidingWindow(regra.vezes, `${regra.ms} ms`),
-  });
-  return (chave) => limite.limit(chave);
-};
+type RedisDeContagem = Pick<Redis, 'incr' | 'pexpire'>;
+
+export const contadorNoRedis =
+  (redis: RedisDeContagem, regra: Regra): Contador =>
+  async (chave) => {
+    const janela = Math.floor(Date.now() / regra.ms);
+    const nome = `nb:${regra.nome}:${chave}:${janela}`;
+    const vezes = await redis.incr(nome);
+    if (vezes === 1) await redis.pexpire(nome, regra.ms);
+    return { success: vezes <= regra.vezes, reset: (janela + 1) * regra.ms };
+  };
 
 export const anonimizar = (ip: string, sal: string) => createHash('sha256').update(`${sal}:${ip}`).digest('hex').slice(0, 32);
 

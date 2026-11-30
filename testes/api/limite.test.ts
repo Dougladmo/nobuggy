@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anonimizar, criarLimite, ipDe } from '../../api/_lib/limite';
+import { anonimizar, contadorNoRedis, criarLimite, ipDe } from '../../api/_lib/limite';
 import { origemPermitida } from '../../api/_lib/http';
 
 describe('limite por IP', () => {
@@ -42,6 +42,30 @@ describe('limite por IP', () => {
     const r = new Request('http://x', { headers: { 'cf-connecting-ip': '1.2.3.4', 'x-real-ip': '9.9.9.9' } });
     expect(ipDe(r)).toBe('1.2.3.4');
     expect(ipDe(new Request('http://x', { headers: { 'x-forwarded-for': '5.6.7.8, 10.0.0.1' } }))).toBe('5.6.7.8');
+  });
+});
+
+describe('contador no Redis', () => {
+  const redisComum = () => {
+    const valores = new Map<string, number>();
+    return {
+      incr: async (chave: string) => {
+        const n = (valores.get(chave) ?? 0) + 1;
+        valores.set(chave, n);
+        return n;
+      },
+      pexpire: async () => 1 as const,
+    };
+  };
+
+  it('conta num Redis comum só com INCR e PEXPIRE, sem o script exclusivo da Upstash', async () => {
+    const contar = contadorNoRedis(redisComum(), { nome: 'r', vezes: 2, ms: 60_000 });
+    expect((await contar('a')).success).toBe(true);
+    expect((await contar('a')).success).toBe(true);
+    const terceiro = await contar('a');
+    expect(terceiro.success).toBe(false);
+    expect(terceiro.reset).toBeGreaterThan(Date.now());
+    expect((await contar('b')).success).toBe(true);
   });
 });
 
