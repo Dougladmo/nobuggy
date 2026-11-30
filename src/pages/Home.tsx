@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import corpo from '../home/corpo.html?raw';
 import baseUrl from '../home/base.js?url';
+import logosUrl from '../home/logos.js?url';
 import filmeUrl from '../home/filme.js?url';
 import figurasUrl from '../home/figuras.js?url';
 import Seo from '../components/Seo';
@@ -10,6 +11,7 @@ import '../home/home.css';
 
 const SCRIPTS = [
   { src: baseUrl, module: false },
+  { src: logosUrl, module: false },
   { src: filmeUrl, module: false },
   { src: figurasUrl, module: true },
 ];

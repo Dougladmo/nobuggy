@@ -4,10 +4,11 @@
   const stage = film.querySelector(".stage"), layers = [...film.querySelectorAll(".cena")], caps = [...film.querySelectorAll(".cap")], btns = [...film.querySelectorAll("[data-go]")], hud = document.getElementById("hud"), capaCv = film.querySelector(".capa");
   const CENAS = [
     { id: "01-abertura", nome: "Abertura", peso: 2.1, linger: 0.12, quieto: 0.62, sai: 0.8, foco: "68%" },
-    { id: "02-agentes", nome: "IA", peso: 2.9, linger: 0.06, quieto: 0.62, sai: 0.8, foco: "30%" },
-    { id: "03-construcao", nome: "Construção", peso: 3.6, linger: 0.06, quieto: 0.7, sai: 0.8, foco: "64%" },
-    { id: "04-equipe", nome: "Equipe", peso: 2.5, linger: 0.06, quieto: 0.56, sai: 0.8, foco: "33%" },
-    { id: "05-convite", nome: "Convite", peso: 2.0, linger: 0.34, quieto: 0.7, foco: "68%" },
+    { id: "02-agentes", nome: "IA", peso: 3.0, linger: 0.06, quieto: 0.66, sai: 0.8, foco: "30%" },
+    { id: "03-imoveis", nome: "Imóveis", peso: 3.0, linger: 0.06, quieto: 0.74, sai: 0.8, foco: "66%" },
+    { id: "04-sistemas", nome: "Sistemas", peso: 3.6, linger: 0.06, quieto: 0.7, sai: 0.8, foco: "64%" },
+    { id: "05-equipe", nome: "Equipe", peso: 2.5, linger: 0.06, quieto: 0.56, sai: 0.8, foco: "33%" },
+    { id: "06-convite", nome: "Convite", peso: 2.0, linger: 0.34, quieto: 0.7, foco: "68%" },
   ];
   const N = CENAS.length, FADE = 0.4;
   let soma = 0;
@@ -26,11 +27,11 @@
   let W = 0, H = 0, D = 1, NP = 760, mob = false;
   const telas = layers.map((l) => { const cv = l.querySelector("canvas"); return { cv, c: cv.getContext("2d"), w: 0, h: 0 }; });
   const capa = { cv: capaCv, c: capaCv.getContext("2d"), w: 0, h: 0 };
-  let MARCA = null, REDE = null;
+  let MARCA = null, REDE = null, MAQ = null;
   const medir = () => {
     const b = stage.getBoundingClientRect();
     W = b.width; H = b.height; D = Math.min(devicePixelRatio || 1, 1.5);
-    mob = W <= 860; NP = mob ? 420 : 760; MARCA = null; REDE = null;
+    mob = W <= 860; NP = mob ? 420 : 760; MARCA = null; REDE = null; MAQ = null;
   };
   const preparar = (t) => {
     if (t.w !== W || t.h !== H) { t.cv.width = Math.round(W * D); t.cv.height = Math.round(H * D); t.w = W; t.h = H; }
@@ -146,14 +147,14 @@
 
   const rede = () => {
     if (REDE) return REDE;
-    const x0 = mob ? W * 0.1 : W * 0.08, x1 = mob ? W * 0.9 : W * 0.56, y0 = mob ? H * 0.12 : H * 0.2, y1 = mob ? H * 0.5 : H * 0.8, sp = mob ? 5 : 8;
+    const x0 = mob ? W * 0.12 : W * 0.1, x1 = mob ? W * 0.88 : W * 0.56, y0 = mob ? H * 0.15 : H * 0.22, y1 = mob ? H * 0.49 : H * 0.82, sp = mob ? 5 : 8;
     const X = (f) => lerp(x0, x1, f), Y = (f) => lerp(y0, y1, f), nos = [], pix = [], arestas = [];
     [0.08, 0.29, 0.5, 0.71, 0.92].forEach((f) => nos.push({ x: X(0), y: Y(f), g: 3, q: -1 }));
     [0.12, 0.37, 0.63, 0.88].forEach((f, q) => nos.push({ x: X(0.5), y: Y(f), g: 6, q }));
     [0.2, 0.5, 0.8].forEach((f, k) => nos.push({ x: X(1), y: Y(f), g: 4, q: -2, k }));
     for (let k = 0; k < 5; k++) [k % 4, (k + 1) % 4].forEach((a) => arestas.push({ a: nos[k], b: nos[5 + a], q: a }));
     for (let a = 0; a < 4; a++) [a % 3, (a + 1) % 3].forEach((o) => arestas.push({ a: nos[5 + a], b: nos[9 + o], q: a }));
-    nos.forEach((n) => { for (let j = 0; j < n.g; j++) for (let i = 0; i < n.g; i++) pix.push({ n, x: n.x + (i - (n.g - 1) / 2) * sp, y: n.y + (j - (n.g - 1) / 2) * sp, ord: (j * n.g + i) / (n.g * n.g) }); });
+    nos.forEach((n) => { for (let j = 0; j < n.g; j++) for (let i = 0; i < n.g; i++) pix.push({ n, i, j, x: n.x + (i - (n.g - 1) / 2) * sp, y: n.y + (j - (n.g - 1) / 2) * sp, ord: (j * n.g + i) / (n.g * n.g) }); });
     REDE = { nos, arestas, pix, sp, x0, x1, y0, y1 };
     return REDE;
   };
@@ -208,9 +209,32 @@
     c.fillStyle = `rgba(165,157,182,${0.09 * al})`;
     for (let y = g / 2; y < H; y += g) for (let x = -ox; x < W; x += g) c.fillRect(x, y, 1.2, 1.2);
   };
+  const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
+  const ROBO = ["XXXXXX", "XEXXEX", "XEXXEX", "XXXXXX", "XXMMXX", "XXXXXX"], LLM = ["claude", "openai", "gemini", "grok"];
+  const FONTES = ["E-mail", "Planilha", "ERP", "CRM", "WhatsApp"], SAIDAS = ["Resposta", "Relatório", "Ação no sistema"];
+  const CAMINHOS = {};
+  const logo = (c, nome, x, y, s) => {
+    const L = NB.logos && NB.logos[nome];
+    if (!L) return;
+    if (!CAMINHOS[nome]) CAMINHOS[nome] = L.d.map((d) => new Path2D(d));
+    c.save(); c.translate(x, y); c.scale(s / 24, s / 24);
+    CAMINHOS[nome].forEach((p) => c.fill(p, "evenodd"));
+    c.restore();
+  };
+  const escrever = (c, s, x, y, tam, cor, al = "center", peso = 500) => { c.font = `${peso} ${tam}px ${MONO}`; c.textAlign = al; c.textBaseline = "middle"; c.fillStyle = cor; c.fillText(s, x, y); };
+  const selo = (c, nome, s, x, y, tam, a) => {
+    const L = NB.logos && NB.logos[nome], ls = tam * 1.35, gap = tam * 0.55;
+    c.font = `500 ${tam}px ${MONO}`;
+    const tw = c.measureText(s).width, x0 = x - (ls + gap + tw) / 2;
+    c.fillStyle = `rgba(244,241,248,${a})`;
+    if (L) logo(c, nome, x0, y - ls / 2, ls);
+    escrever(c, s, x0 + ls + gap, y, tam, `rgba(244,241,248,${a * 0.86})`, "left");
+    return ls + gap + tw;
+  };
   const agentes = (c, u, t) => {
     fundo(c);
-    const R = rede(), E = ss((u - 0.1) / 0.3), kz0 = ss((u - 0.8) / 0.2), A = ss((u - 0.22) / 0.2) * (1 - kz0), lit = ss((u - 0.3) / 0.45);
+    const R = rede(), E = ss((u - 0.1) / 0.3), kz0 = ss((u - 0.8) / 0.2), A = ss((u - 0.22) / 0.2) * (1 - kz0), lit = ss((u - 0.3) / 0.45), tx = ss((u - 0.3) / 0.16) * (1 - kz0);
+    const meio = R.sp * 3, tam = mob ? 8.5 : 11;
     grade(c, t, ss(u / 0.3) * (1 - kz0 * 0.6));
     if (E > 0 && kz0 < 1) {
       c.lineWidth = 1;
@@ -223,16 +247,17 @@
     }
     if (A > 0) {
       c.save(); c.globalCompositeOperation = "lighter";
-      R.nos.forEach((n) => { if (n.q >= 0) brilho(c, n.x, n.y, R.sp * 9, COR[n.q], 0.22 * A * (0.75 + 0.25 * Math.sin(t * 2.2 + n.q))); });
+      R.nos.forEach((n) => { if (n.q >= 0) brilho(c, n.x, n.y, R.sp * 8, COR[n.q], 0.2 * A * (0.75 + 0.25 * Math.sin(t * 2.2 + n.q))); });
       c.restore();
-      c.lineWidth = 1.5;
+      c.lineWidth = 1.2;
       R.nos.forEach((n) => {
         if (n.q < 0) return;
-        const rr0 = R.sp * n.g * 0.5 + R.sp * 1.6, rot = t * (0.9 + n.q * 0.15) * (n.q % 2 ? -1 : 1);
-        c.strokeStyle = rgba(COR[n.q], 0.8 * A);
-        for (let s = 0; s < 3; s++) { c.beginPath(); c.arc(n.x, n.y, rr0, rot + (s * TAU) / 3, rot + (s * TAU) / 3 + 0.9); c.stroke(); }
-        c.strokeStyle = rgba(COR[n.q], 0.25 * A);
-        c.beginPath(); c.arc(n.x, n.y, rr0 + R.sp * 1.4, -rot * 0.6, -rot * 0.6 + 2.2); c.stroke();
+        const topo = n.y - meio - R.sp * 0.7, ponta = topo - R.sp * 1.5;
+        c.strokeStyle = rgba(COR[n.q], 0.55 * A);
+        rr(c, n.x - meio - R.sp * 0.7, topo, (meio + R.sp * 0.7) * 2, (meio + R.sp * 0.7) * 2, R.sp * 0.9); c.stroke();
+        c.beginPath(); c.moveTo(n.x, topo); c.lineTo(n.x, ponta); c.stroke();
+        c.fillStyle = rgba(COR[n.q], A * (0.6 + 0.4 * Math.sin(t * 4 + n.q * 1.3)));
+        c.beginPath(); c.arc(n.x, ponta, R.sp * 0.42, 0, TAU); c.fill();
       });
     }
     const PX = R.pix.length;
@@ -242,7 +267,12 @@
       if (i < PX) {
         const q = R.pix[i];
         T = [q.x, q.y]; s = R.sp - 1.5;
-        if (q.n.q >= 0) { cor = COR[q.n.q]; a = 0.72 + 0.28 * Math.sin(t * 3 + q.n.q * 1.7 + q.ord * 6); }
+        if (q.n.q >= 0) {
+          const parte = ROBO[q.j][q.i], pisca = fr(t * 0.29 + q.n.q * 0.23) < 0.035;
+          cor = COR[q.n.q]; a = 0.82 + 0.18 * Math.sin(t * 2 + q.n.q);
+          if (parte === "E" && !pisca) { cor = [248, 246, 252]; a = 1; }
+          if (parte === "M") { cor = [248, 246, 252]; a = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 7 + q.n.q * 2)) * A; }
+        }
         else if (q.n.q === -1) { cor = [176, 168, 196]; a = 0.75; }
         else { const on = q.ord < lit; cor = on ? PALC[(((q.n.k + q.ord) / 3) * 23) | 0] : [64, 58, 84]; a = on ? 1 : 0.7; }
       } else {
@@ -253,11 +283,134 @@
       }
       let x = lerp(L[0], T[0], k), y = lerp(L[1], T[1], k);
       cor = mixc(COR[p.q], cor, k); s = lerp(2.6, s, k);
-      if (kz > 0) { const C = contorno(i); x = lerp(x, C[0], kz); y = lerp(y, C[1], kz); s = lerp(s, 2.2, kz); cor = mixc(cor, COR[i % 4], kz); a = lerp(a, 1, kz); }
+      if (kz > 0) { const C = pj(vista(0, 0), ...parede(i)); x = lerp(x, C[0], kz); y = lerp(y, C[1], kz); s = lerp(s, 2.2, kz); cor = mixc(cor, [150, 180, 255], kz); a = lerp(a, 1, kz); }
       c.fillStyle = rgba(cor, a);
       c.fillRect(x - s / 2, y - s / 2, s, s);
     }
+    if (tx > 0) {
+      R.nos.forEach((n, m) => {
+        if (n.q === -1) escrever(c, FONTES[m], n.x, n.y + R.sp * 2.9, tam, `rgba(196,189,214,${tx})`);
+        if (n.q === -2) escrever(c, SAIDAS[n.k], n.x, n.y + R.sp * 3.6, tam, `rgba(196,189,214,${tx})`);
+        if (n.q >= 0) selo(c, LLM[n.q], NB.logos ? NB.logos[LLM[n.q]].nome : "", n.x, n.y + meio + R.sp * 0.7 + tam * 1.5, tam, tx);
+      });
+      const hx = lerp(R.x0, R.x1, 0.5), hy = R.y0 - (mob ? H * 0.045 : H * 0.07), ht = tam * 1.15, topo = R.nos[5].y - meio - R.sp * 2.4;
+      c.strokeStyle = rgba(COR[3], 0.5 * tx); c.lineWidth = 1; c.setLineDash([3, 4]);
+      c.beginPath(); c.moveTo(hx, hy + ht * 1.4); c.lineTo(hx, topo); c.stroke(); c.setLineDash([]);
+      c.font = `500 ${ht}px ${MONO}`;
+      const lw = ht * 1.35 + ht * 0.55 + c.measureText("Hermes Agent · orquestra").width + ht * 1.6;
+      c.fillStyle = `rgba(7,6,11,${0.85 * tx})`; rr(c, hx - lw / 2, hy - ht * 1.4, lw, ht * 2.8, 4); c.fill();
+      c.strokeStyle = rgba(COR[3], 0.8 * tx); c.stroke();
+      selo(c, "hermes", "Hermes Agent · orquestra", hx, hy, ht, tx);
+    }
     vinheta(c, 0.45);
+  };
+
+  const MADEIRA = [201, 164, 114], MADEIRA2 = [185, 143, 98], MARMORE = [241, 239, 236], PORC = [168, 168, 166], PAREDE = [236, 232, 226], BRANCO = [247, 245, 241], BRANCO2 = [226, 222, 216];
+  const ESCURO = [66, 62, 72], INOX = [196, 199, 204], VIDRO = [170, 205, 225], FERRUGEM = [196, 98, 62], TAPETE = [126, 126, 134], VERDE = [92, 148, 102], AZUL = [150, 180, 255];
+  const PAREDES = [[0, 0, 6.5, 0, 1], [6.5, 0, 6.5, 1, 1], [6.5, 2.4, 6.5, 3.2, 1], [2.76, 0, 2.76, 1.3, 1], [1.05, 0, 1.05, 1.3, 1], [0, 1.3, 1.16, 1.3, 1], [1.9, 1.3, 2.76, 1.3, 1], [0, 0, 0, 1.53, 0.3], [0, 2.37, 0, 3.2, 0.3], [0, 3.2, 6.5, 3.2, 0.3], [6.62, 0, 7.57, 0, 0.32], [7.57, 0, 7.57, 3.2, 0.32], [6.62, 3.2, 7.57, 3.2, 0.32]];
+  const PISOS = [
+    { x: 0, z: 0, w: 2.76, d: 1.3, cor: MARMORE, nome: "Banho", m2: "3,6 m²" },
+    { x: 2.76, z: 0, w: 0.84, d: 1.3, cor: MADEIRA },
+    { x: 0, z: 1.3, w: 3.6, d: 1.9, cor: MADEIRA, nome: "Cozinha e estar", m2: "6,8 m²" },
+    { x: 3.6, z: 0, w: 2.9, d: 3.2, cor: MADEIRA, nome: "Quarto", m2: "9,3 m²" },
+    { x: 6.62, z: 0, w: 0.95, d: 3.2, cor: PORC, nome: "Sacada", m2: "3,0 m²" },
+  ];
+  const MOVEIS = [
+    [4.0, 0.55, 2.3, 1.8, 0.02, TAPETE], [0.1, 0.1, 0.9, 1.1, 0.05, VIDRO],
+    [1.4, 0, 0.9, 0.45, 0.85, ESCURO], [1.9, 0.6, 0.4, 0.6, 0.42, BRANCO], [2.88, 0, 0.62, 1.42, 1.1, MADEIRA2],
+    [0.08, 2.56, 0.66, 0.62, 1.1, INOX], [0.87, 2.6, 2.63, 0.6, 0.9, BRANCO2],
+    [4.33, 0, 1.6, 2.0, 0.42, BRANCO], [4.33, 0.78, 1.6, 1.22, 0.47, FERRUGEM], [4.45, 0.1, 0.62, 0.4, 0.54, BRANCO], [5.19, 0.1, 0.62, 0.4, 0.54, BRANCO],
+    [3.8, 0.05, 0.45, 0.4, 0.5, MADEIRA2], [6.0, 0.05, 0.45, 0.4, 0.5, MADEIRA2],
+    [4.25, 2.52, 0.46, 0.46, 0.45, ESCURO], [3.6, 2.7, 2.9, 0.5, 0.75, MADEIRA],
+    [6.72, 0.1, 0.8, 0.75, 0.45, FERRUGEM], [7.05, 2.55, 0.38, 0.38, 0.62, VERDE],
+  ].map(([x, z, w, d, h, cor], n) => ({ x, z, w, d, h, cor, n }));
+  const CAIXAS_PAREDE = PAREDES.map(([x1, z1, x2, z2, h]) => ({ x: Math.min(x1, x2) - 0.06, z: Math.min(z1, z2) - 0.06, w: Math.abs(x2 - x1) + 0.12, d: Math.abs(z2 - z1) + 0.12, h: h * 1.15, cor: PAREDE, n: 0 }));
+  const vista = (u, t) => {
+    const tilt = ss((u - 0.3) / 0.28), e = lerp(Math.PI / 2, 0.98, tilt), th = lerp(0, -0.42, tilt) + 0.06 * Math.sin(t * 0.25) * ss((u - 0.55) / 0.2);
+    const S = mob ? (W * 0.84) / 7.8 : Math.min(W * 0.5, H * 1.05) / 7.8;
+    return { S, tilt, ce: Math.cos(th), se: Math.sin(th), sp: Math.sin(e), cp: Math.cos(e), cx: mob ? W * 0.5 : W * 0.67, cy: (mob ? H * 0.29 : H * 0.48) + tilt * S * 0.45 };
+  };
+  const pj = (V, X, Y, Z) => {
+    const xc = X - 3.785, zc = Z - 1.6, xr = xc * V.ce - zc * V.se, zr = xc * V.se + zc * V.ce;
+    return [V.cx + xr * V.S, V.cy + (zr * V.sp - Y * V.cp) * V.S, zr];
+  };
+  const parede = (i) => {
+    if (!MAQ) { const tam = PAREDES.map(([x1, z1, x2, z2]) => Math.hypot(x2 - x1, z2 - z1)); MAQ = { tam, tot: tam.reduce((s, v) => s + v, 0) }; }
+    let a = P[i].a * MAQ.tot, n = 0;
+    while (n < PAREDES.length - 1 && a > MAQ.tam[n]) { a -= MAQ.tam[n]; n++; }
+    const [x1, z1, x2, z2] = PAREDES[n], f = cl(a / Math.max(MAQ.tam[n], 0.001));
+    return [lerp(x1, x2, f), 0, lerp(z1, z2, f)];
+  };
+  const poligono = (c, pts) => { c.beginPath(); pts.forEach((q, n) => (n ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); };
+  const SOMBRA = [0.62, 0.78, 0.9, 0.7];
+  const caixa = (c, V, b, hk, al) => {
+    const h = b.h * hk;
+    if (h <= 0.003 || al <= 0.01) return;
+    const cant = [[b.x, b.z], [b.x + b.w, b.z], [b.x + b.w, b.z + b.d], [b.x, b.z + b.d]], baixo = cant.map(([X, Z]) => pj(V, X, 0, Z)), alto = cant.map(([X, Z]) => pj(V, X, h, Z));
+    c.lineWidth = 0.6; c.strokeStyle = `rgba(7,6,11,${0.28 * al})`;
+    [0, 1, 2, 3].map((k) => ({ k, z: baixo[k][2] + baixo[(k + 1) % 4][2] })).sort((a, b2) => a.z - b2.z).forEach(({ k }) => {
+      const k2 = (k + 1) % 4;
+      c.fillStyle = rgba(b.cor.map((v) => v * SOMBRA[k]), al);
+      poligono(c, [baixo[k], baixo[k2], alto[k2], alto[k]]); c.fill(); c.stroke();
+    });
+    c.fillStyle = rgba(b.cor, al); poligono(c, alto); c.fill(); c.stroke();
+  };
+  const imoveis = (c, u, t) => {
+    fundo(c);
+    const V = vista(u, t), kz = ss((u - 0.8) / 0.2), some = 1 - ss(kz * 1.6), ini = 1 - ss(u / 0.1);
+    const bp = ss((u - 0.02) / 0.1) * (1 - ss((u - 0.46) / 0.14)), lb = ss((u - 0.16) / 0.08) * (1 - ss((u - 0.34) / 0.08)), fl = ss((u - 0.4) / 0.16) * some, hw = ss((u - 0.32) / 0.2);
+    grade(c, t, 0.7 * (1 - V.tilt * 0.6) * some);
+    vinheta(c, 0.45);
+    if (fl > 0) { c.save(); c.globalCompositeOperation = "lighter"; const m = pj(V, 3.785, 0, 1.6); brilho(c, m[0], m[1], V.S * 5, COR[2], 0.14 * fl); c.restore(); }
+    PISOS.forEach((r) => {
+      const pts = [[r.x, r.z], [r.x + r.w, r.z], [r.x + r.w, r.z + r.d], [r.x, r.z + r.d]].map(([X, Z]) => pj(V, X, 0, Z));
+      poligono(c, pts);
+      if (bp > 0) { c.fillStyle = rgba(COR[0], 0.07 * bp); c.fill(); }
+      if (fl > 0) { c.fillStyle = rgba(r.cor, fl); c.fill(); }
+    });
+    if (bp > 0) {
+      c.lineCap = "square"; c.strokeStyle = rgba(AZUL, 0.95 * bp); c.lineWidth = Math.max(2, V.S * 0.1);
+      PAREDES.forEach(([x1, z1, x2, z2], n) => {
+        const r = ss((u - 0.03 - n * 0.008) / 0.1);
+        if (r <= 0) return;
+        const a = pj(V, x1, 0, z1), b = pj(V, lerp(x1, x2, r), 0, lerp(z1, z2, r));
+        c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+      });
+      const mb = bp * ss((u - 0.12) / 0.08);
+      c.lineWidth = 1; c.strokeStyle = rgba(AZUL, 0.55 * mb); c.setLineDash([4, 3]);
+      MOVEIS.forEach((m) => { poligono(c, [[m.x, m.z], [m.x + m.w, m.z], [m.x + m.w, m.z + m.d], [m.x, m.z + m.d]].map(([X, Z]) => pj(V, X, 0, Z))); c.stroke(); });
+      c.setLineDash([]);
+      c.strokeStyle = rgba(AZUL, 0.7 * mb); c.beginPath();
+      for (let n = 0; n <= 12; n++) { const g = (n / 12) * (Math.PI / 2), q = pj(V, 0.84 * Math.sin(g), 0, 1.53 + 0.84 * Math.cos(g)); n ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }
+      c.stroke();
+      const cota = (x1, z1, x2, z2, s, nx, nz) => {
+        const a = pj(V, x1, 0, z1), b = pj(V, x2, 0, z2), m = pj(V, (x1 + x2) / 2 + nx, 0, (z1 + z2) / 2 + nz);
+        c.strokeStyle = rgba(AZUL, 0.5 * mb); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+        escrever(c, s, m[0], m[1], mob ? 8 : 10, rgba(AZUL, 0.85 * mb));
+      };
+      cota(0, -0.4, 7.57, -0.4, "7,57 m", 0, -0.22);
+      cota(-0.4, 0, -0.4, 3.2, "3,20 m", -0.42, 0);
+    }
+    if (lb > 0) PISOS.forEach((r) => {
+      if (!r.nome) return;
+      const m = pj(V, r.x + r.w / 2, 0, r.z + r.d / 2), tam = mob ? 7.5 : 10;
+      escrever(c, r.nome.toUpperCase(), m[0], m[1] - tam * 0.7, tam, `rgba(244,241,248,${lb})`);
+      escrever(c, r.m2, m[0], m[1] + tam * 0.75, tam, rgba(AZUL, lb));
+    });
+    if (hw > 0 && some > 0) {
+      const chao = MOVEIS.filter((m) => m.h < 0.06), resto = MOVEIS.filter((m) => m.h >= 0.06).concat(CAIXAS_PAREDE);
+      chao.forEach((m) => caixa(c, V, m, ss((u - 0.44) / 0.1), fl));
+      resto.map((b) => ({ b, z: pj(V, b.x + b.w / 2, 0, b.z + b.d / 2)[2] })).sort((a, b) => a.z - b.z).forEach(({ b }) => {
+        const ehParede = b.cor === PAREDE;
+        caixa(c, V, b, ehParede ? hw : ss((u - 0.46 - b.n * 0.012) / 0.14), (ehParede ? hw : fl) * some);
+      });
+    }
+    if (ini > 0) for (let i = 0; i < NP; i++) { const q = pj(V, ...parede(i)); c.fillStyle = rgba(AZUL, ini); c.fillRect(q[0] - 1.1, q[1] - 1.1, 2.2, 2.2); }
+    if (kz > 0) for (let i = 0; i < NP; i++) {
+      const q = pj(V, ...parede(i)), C = contorno(i), e = ss(kz * 1.1 - P[i].d * 0.1);
+      c.fillStyle = rgba(mixc(AZUL, COR[i % 4], e), Math.min(1, kz * 3));
+      c.fillRect(lerp(q[0], C[0], e) - 1.1, lerp(q[1], C[1], e) - 1.1, 2.2, 2.2);
+    }
   };
 
   const site = (c, x, y, w, h, lp, t, A0) => {
@@ -337,31 +490,47 @@
     c.stroke();
     c.globalAlpha = A0;
   };
-  const tres = (c, x, y, w, h, lp, t, A0) => {
-    const ap = (d) => ss((lp - d) / 0.25), th = t * 0.35 + lp * 1.4 + 0.6, ct = Math.cos(th), st = Math.sin(th), S = w * 0.25, oy = y + h * 0.66;
-    const pr = (X, Y, Z) => [x + w / 2 + (X * ct - Z * st) * S, oy + (-Y * 0.9 + (X * st + Z * ct) * 0.42) * S];
-    const linha = (a, b) => { const p = pr(...a), q = pr(...b); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); };
-    c.lineWidth = 1;
-    c.globalAlpha = A0 * ap(0);
-    c.strokeStyle = rgba(COR[3], 0.22); c.beginPath();
-    for (let g = -2; g <= 2; g++) { linha([-2, 0, g * 0.8], [2, 0, g * 0.8]); linha([g, 0, -1.6], [g, 0, 1.6]); }
-    c.stroke();
-    const C4 = [[-0.8, -0.55], [0.8, -0.55], [0.8, 0.55], [-0.8, 0.55]];
-    for (let f = 0; f < 4; f++) {
-      const a = ap(0.1 + f * 0.14);
-      if (a <= 0) continue;
-      const y0 = f * 0.5, y1 = y0 + 0.5 * a;
+  const ETAPAS = ["build", "testes", "deploy", "no ar"], LINHAS = ["$ git push origin main", "✓ 214 testes passaram", "✓ build em 38 s", "→ deploy na nuvem", "● no ar · 99,98% uptime"];
+  const infra = (c, x, y, w, h, lp, t, A0) => {
+    const ap = (d) => ss((lp - d) / 0.3), pd = w * 0.05, bar = h * 0.09, ciclo = fr(t * 0.16) * 5;
+    c.fillStyle = "rgba(255,255,255,.05)"; c.fillRect(x + 1, y + 1, w - 2, bar);
+    HEX.slice(1).forEach((h0, n) => { c.fillStyle = h0; c.beginPath(); c.arc(x + pd + n * w * 0.035, y + bar / 2, w * 0.009, 0, TAU); c.fill(); });
+    escrever(c, "pipeline · produção", x + pd + w * 0.13, y + bar / 2, bar * 0.36, "rgba(244,241,248,.6)", "left");
+    const py = y + bar + pd, ph = h * 0.12, gw = pd * 0.6, bw = (w - pd * 2 - gw * 3) / 4;
+    ETAPAS.forEach((nome, n) => {
+      c.globalAlpha = A0 * ap(0.04 + n * 0.06);
+      const bx = x + pd + n * (bw + gw), feito = ciclo >= n + 1, vez = ciclo >= n && !feito;
+      c.fillStyle = feito ? rgba(COR[n], 0.2) : "rgba(255,255,255,.04)"; rr(c, bx, py, bw, ph, 5); c.fill();
+      c.lineWidth = 1; c.strokeStyle = feito || vez ? rgba(COR[n], 0.9) : "rgba(244,241,248,.16)"; c.stroke();
+      if (vez) { c.fillStyle = rgba(COR[n], 0.8); c.fillRect(bx + 3, py + ph - 4, (bw - 6) * (ciclo - n), 2); }
+      escrever(c, (feito ? "✓ " : "") + nome, bx + bw / 2, py + ph / 2, ph * 0.3, feito || vez ? "#f4f1f8" : "rgba(244,241,248,.45)");
+      if (n < 3) { c.fillStyle = "rgba(244,241,248,.25)"; c.fillRect(bx + bw + 2, py + ph / 2 - 0.5, gw - 4, 1); }
+    });
+    const ty = py + ph + pd * 0.8, lh = h * 0.068, tw = w - pd * 2;
+    c.globalAlpha = A0 * ap(0.12);
+    c.fillStyle = "rgba(0,0,0,.32)"; rr(c, x + pd, ty, tw, lh * 5.8, 5); c.fill();
+    LINHAS.forEach((s, n) => {
+      const a = ap(0.16 + n * 0.07);
+      if (a <= 0) return;
       c.globalAlpha = A0 * a;
-      c.fillStyle = rgba(COR[3], 0.1); c.strokeStyle = rgba(COR[3], 0.95);
-      c.beginPath(); C4.forEach(([X, Z], n) => { const p = pr(X, y1, Z); n ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.closePath(); c.fill(); c.stroke();
-      c.beginPath(); C4.forEach(([X, Z]) => linha([X, y0, Z], [X, y1, Z])); c.stroke();
-      if (f === 3) { c.strokeStyle = rgba(COR[2], 0.8); c.beginPath(); linha([-0.1, y1, -0.55], [-0.1, y1, 0.55]); linha([-0.8, y1, 0.05], [-0.1, y1, 0.05]); linha([0.35, y1, -0.55], [0.35, y1, 0.1]); c.stroke(); }
-      c.fillStyle = `rgba(255,214,160,${0.55 + 0.35 * Math.sin(t * 1.3 + f)})`;
-      [-0.5, 0, 0.5].forEach((X) => { const p = pr(X, y0 + 0.25 * a, 0.55); c.fillRect(p[0] - 2, p[1] - 2, 4, 4); });
+      escrever(c, s, x + pd * 1.6, ty + lh * (0.9 + n), lh * 0.48, n === 0 ? "rgba(244,241,248,.85)" : HEX[(n - 1) % 4], "left");
+    });
+    if (fr(t * 1.1) < 0.55) { c.globalAlpha = A0 * ap(0.5); c.fillStyle = "#f4f1f8"; c.fillRect(x + pd * 1.6, ty + lh * 5.5 - lh * 0.24, lh * 0.32, lh * 0.48); }
+    const by = ty + lh * 5.8 + pd * 0.8, bh = y + h - pd - by, meio = w / 2;
+    c.globalAlpha = A0 * ap(0.4);
+    escrever(c, "latência p95 · 120 ms", x + pd, by + bh * 0.14, bh * 0.15, "rgba(244,241,248,.6)", "left");
+    c.lineWidth = 1.6; c.strokeStyle = HEX[0]; c.beginPath();
+    for (let n = 0; n <= 32; n++) { const f = n / 32, px = x + pd + f * (meio - pd * 2), py2 = by + bh * (0.66 + 0.16 * Math.sin(f * 9 + t * 1.2) * Math.sin(f * 3.1 - t * 0.4)); n ? c.lineTo(px, py2) : c.moveTo(px, py2); }
+    c.stroke();
+    escrever(c, "uptime · 30 dias", x + meio, by + bh * 0.14, bh * 0.15, "rgba(244,241,248,.6)", "left");
+    const nb = 20, cw = (meio - pd) / nb;
+    for (let n = 0; n < nb; n++) {
+      const vh = bh * (0.44 + 0.12 * (0.5 + 0.5 * Math.sin(n * 2.1 + t * 0.7)));
+      c.fillStyle = PAL[Math.round((n / (nb - 1)) * 23)]; c.fillRect(x + meio + n * cw, by + bh * 0.95 - vh, cw * 0.62, vh);
     }
     c.globalAlpha = A0;
   };
-  const CONTEUDO = [site, app, dados, tres];
+  const CONTEUDO = [site, app, dados, infra];
   const painel = (c, k, Q, lp, t, al, borda) => {
     if (al <= 0.01) return;
     c.save();
@@ -471,7 +640,7 @@
     }
     vinheta(c, 0.4);
   };
-  const CENA_COD = [campo, agentes, construcao, equipe, convite];
+  const CENA_COD = [campo, agentes, imoveis, construcao, equipe, convite];
 
   const VID = CENAS.map(() => ({ el: null, url: "", ac: null, dur: 0, pintou: 0, img: null, livre: false, carregando: false }));
   const BASES = /\/preview\//.test(location.pathname) ? ["../", ""] : ["", "../"];
@@ -489,7 +658,7 @@
   const trocar = (a) => {
     ultAtivo = a;
     film.setAttribute("data-active-section", a);
-    film.setAttribute("data-lado", a % 2 ? "r" : "l");
+    film.setAttribute("data-lado", caps[a] && caps[a].classList.contains("r") ? "r" : "l");
     btns.forEach((el, i) => el.setAttribute("aria-current", i === a ? "true" : "false"));
     rotulo();
   };

@@ -157,6 +157,16 @@
 .skills{list-style:none;margin:48px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .skills li{display:inline-flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid var(--line);font:500 .74rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .skills li::before{content:"";width:8px;height:8px;flex:none;background:var(--c)}
+.marcas{margin-top:40px;display:grid;gap:16px}
+.marcas>.mono{color:var(--mute)}
+.marcas ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.marcas li{display:flex;align-items:center;gap:12px;padding:18px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font:500 .8rem/1.2 var(--mono);letter-spacing:.04em;color:var(--mute);opacity:0;transform:translateY(14px);transition:opacity .6s ease calc(var(--i) * 70ms),transform .7s cubic-bezier(.2,.7,.2,1) calc(var(--i) * 70ms),color .3s,background .3s}
+.marcas svg{width:24px;height:24px;flex:none;fill:currentColor}
+.marcas.on li{opacity:1;transform:none;animation:marca 15s ease-in-out calc(1s + var(--i) * 1.5s) infinite}
+.marcas li:hover{color:var(--c);background:color-mix(in srgb,var(--c) 8%,transparent)}
+@keyframes marca{0%,12%{color:var(--mute)}4%,8%{color:var(--c)}}
+@media (max-width:820px){.marcas ul{grid-template-columns:repeat(2,minmax(0,1fr))}.marcas li{padding:14px 12px}}
+@media (prefers-reduced-motion:reduce){.marcas li{opacity:1;transform:none;transition:none}.marcas.on li{animation:none}}
 .proofs{margin-top:80px;display:grid;gap:20px}
 .proofs-head{display:grid;gap:12px;margin-bottom:16px}
 .proofs-head h3{font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.02;letter-spacing:-.02em}
