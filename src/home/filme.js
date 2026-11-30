@@ -210,7 +210,7 @@
     for (let y = g / 2; y < H; y += g) for (let x = -ox; x < W; x += g) c.fillRect(x, y, 1.2, 1.2);
   };
   const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
-  const ROBO = ["XXXXXX", "XEXXEX", "XEXXEX", "XXXXXX", "XXMMXX", "XXXXXX"], LLM = ["claude", "openai", "gemini", "grok"];
+  const ROBO = ["XXXXXX", "XEXXEX", "XEXXEX", "XXXXXX", "XXMMXX", "XXXXXX"], LLM = ["claude", "openai", "gemini", "hermes"];
   const FONTES = ["E-mail", "Planilha", "ERP", "CRM", "WhatsApp"], SAIDAS = ["Resposta", "Relatório", "Ação no sistema"];
   const CAMINHOS = {};
   const logo = (c, nome, x, y, s) => {
@@ -293,14 +293,6 @@
         if (n.q === -2) escrever(c, SAIDAS[n.k], n.x, n.y + R.sp * 3.6, tam, `rgba(196,189,214,${tx})`);
         if (n.q >= 0) selo(c, LLM[n.q], NB.logos ? NB.logos[LLM[n.q]].nome : "", n.x, n.y + meio + R.sp * 0.7 + tam * 1.5, tam, tx);
       });
-      const hx = lerp(R.x0, R.x1, 0.5), hy = R.y0 - (mob ? H * 0.045 : H * 0.07), ht = tam * 1.15, topo = R.nos[5].y - meio - R.sp * 2.4;
-      c.strokeStyle = rgba(COR[3], 0.5 * tx); c.lineWidth = 1; c.setLineDash([3, 4]);
-      c.beginPath(); c.moveTo(hx, hy + ht * 1.4); c.lineTo(hx, topo); c.stroke(); c.setLineDash([]);
-      c.font = `500 ${ht}px ${MONO}`;
-      const lw = ht * 1.35 + ht * 0.55 + c.measureText("Hermes Agent · orquestra").width + ht * 1.6;
-      c.fillStyle = `rgba(7,6,11,${0.85 * tx})`; rr(c, hx - lw / 2, hy - ht * 1.4, lw, ht * 2.8, 4); c.fill();
-      c.strokeStyle = rgba(COR[3], 0.8 * tx); c.stroke();
-      selo(c, "hermes", "Hermes Agent · orquestra", hx, hy, ht, tx);
     }
     vinheta(c, 0.45);
   };
