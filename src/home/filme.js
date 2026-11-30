@@ -5,7 +5,7 @@
   const CENAS = [
     { id: "01-abertura", nome: "Abertura", peso: 2.1, linger: 0.12, quieto: 0.62, sai: 0.8, foco: "68%" },
     { id: "02-agentes", nome: "IA", peso: 3.0, linger: 0.06, quieto: 0.66, sai: 0.8, foco: "30%" },
-    { id: "03-imoveis", nome: "Imóveis", peso: 3.0, linger: 0.06, quieto: 0.74, sai: 0.8, foco: "66%" },
+    { id: "03-imoveis", nome: "Imóveis", peso: 3.4, linger: 0.06, quieto: 0.74, sai: 0.8, foco: "66%" },
     { id: "04-sistemas", nome: "Sistemas", peso: 3.6, linger: 0.06, quieto: 0.7, sai: 0.8, foco: "64%" },
     { id: "05-equipe", nome: "Equipe", peso: 2.5, linger: 0.06, quieto: 0.56, sai: 0.8, foco: "33%" },
     { id: "06-convite", nome: "Convite", peso: 2.0, linger: 0.34, quieto: 0.7, foco: "68%" },
@@ -349,9 +349,9 @@
   };
   const imoveis = (c, u, t) => {
     fundo(c);
-    const V = vista(u, t), kz = ss((u - 0.8) / 0.2), some = 1 - ss(kz * 1.6), ini = 1 - ss(u / 0.1);
+    const V = vista(u, t), kz = ss((u - 0.8) / 0.2), fora = 1 - ss(kz * 1.6), some = fora * (1 - vela(u)), ini = 1 - ss(u / 0.1);
     const bp = ss((u - 0.02) / 0.1) * (1 - ss((u - 0.46) / 0.14)), lb = ss((u - 0.16) / 0.08) * (1 - ss((u - 0.34) / 0.08)), fl = ss((u - 0.4) / 0.16) * some, hw = ss((u - 0.32) / 0.2);
-    grade(c, t, 0.7 * (1 - V.tilt * 0.6) * some);
+    grade(c, t, 0.7 * (1 - V.tilt * 0.6) * fora);
     vinheta(c, 0.45);
     if (fl > 0) { c.save(); c.globalCompositeOperation = "lighter"; const m = pj(V, 3.785, 0, 1.6); brilho(c, m[0], m[1], V.S * 5, COR[2], 0.14 * fl); c.restore(); }
     PISOS.forEach((r) => {
@@ -635,6 +635,30 @@
   const CENA_COD = [campo, agentes, imoveis, construcao, equipe, convite];
 
   const VID = CENAS.map(() => ({ el: null, url: "", ac: null, dur: 0, pintou: 0, img: null, livre: false, carregando: false }));
+  const PL = { el: film.querySelector(".planta"), v: film.querySelector(".planta video"), ok: false, livre: false, solta: false, g: 0, g0: 0, x0: 0, arr: -1, op: -1, caixa: "" };
+  const TRANS = 3, LARG = 9.3, vela = (u) => (PL.ok ? ss((u - 0.56) / 0.06) : 0);
+  const planta = (u, t) => {
+    if (!PL.el) return;
+    const k = ss((u - 0.56) / 0.12), op = vela(u) * (1 - ss((u - 0.8) / 0.06)), solta = op > 0.5 && k >= 1;
+    if (op !== PL.op) { PL.v.style.opacity = op; PL.el.classList.toggle("on", op > 0); PL.op = op; }
+    if (solta !== PL.solta) { PL.el.classList.toggle("solta", solta); PL.el.tabIndex = solta ? 0 : -1; PL.solta = solta; }
+    if (op <= 0) return;
+    if (k < 1) PL.g = 0;
+    const V = vista(u, t), w = V.S * (mob ? LARG * 0.86 : LARG), h = (w * 700) / 960, caixa = `${(V.cx - w / 2).toFixed(1)}|${(V.cy - h / 2).toFixed(1)}|${w.toFixed(1)}`;
+    if (caixa !== PL.caixa) { const [x, y, l] = caixa.split("|"); Object.assign(PL.el.style, { left: `${x}px`, top: `${y}px`, width: `${l}px` }); PL.caixa = caixa; }
+    const d = PL.v.duration || 0;
+    if (!d || PL.v.seeking) return;
+    const alvoT = k < 1 ? k * TRANS : TRANS + PL.g * (d - TRANS - 0.05);
+    if (Math.abs(PL.v.currentTime - alvoT) > 0.02) PL.v.currentTime = alvoT;
+  };
+  const carregarPlanta = () => {
+    if (!PL.v || PL.v.getAttribute("src")) return;
+    PL.v.addEventListener("loadeddata", () => { PL.ok = true; chamar(); }, { once: true });
+    PL.v.addEventListener("seeked", () => chamar());
+    PL.v.preload = "auto";
+    PL.v.src = "/imoveis/maquete.mp4";
+  };
+  const girar = (g) => { PL.g = cl(g); PL.el.setAttribute("aria-valuenow", String(Math.round(PL.g * 100))); chamar(); };
   const BASES = /\/preview\//.test(location.pathname) ? ["../", ""] : ["", "../"];
   let base = "", man = null, alvo = 0, atual = 0, pedido = false, ultAtivo = -1, ultP = -1, ultCap = "";
   const ops = layers.map(() => -1);
@@ -673,8 +697,9 @@
       if (!QUIETO && i < N - 1 && opac(i + 1, s) >= 1) op = 0;
       if (op !== ops[i]) { layers[i].style.opacity = op; layers[i].style.visibility = op > 0 ? "visible" : "hidden"; ops[i] = op; }
       const v = VID[i], tl = telas[i];
-      if (op <= 0) { liberar(tl); continue; }
+      if (op <= 0) { if (i === 2) planta(0, t); liberar(tl); continue; }
       const u = QUIETO ? CENAS[i].quieto : prog(i, s);
+      if (i === 2) planta(u, t);
       if (v.el) buscar(v, u);
       if (v.pintou && !QUIETO) v.el.style.transform = `scale(${(1.035 + 0.012 * Math.sin(t * 0.5 + i)).toFixed(4)})`;
       if (v.pintou && performance.now() - v.pintou > 1000) { liberar(tl); continue; }
@@ -707,7 +732,7 @@
     VID[i].img = im;
     im.onload = () => { if (!film.isConnected) return; layers[i].classList.add("com-poster"); rotulo(); chamar(); };
     im.src = url(id, `${id}-poster.jpg`);
-    layers[i].insertBefore(im, layers[i].querySelector("video"));
+    layers[i].insertBefore(im, layers[i].querySelector(":scope>video"));
   };
   const video = (i, m) => {
     const v = VID[i], id = CENAS[i].id;
@@ -745,13 +770,14 @@
       if (!QUIETO && m.video && !VID[i].ac) video(i, m);
     });
   };
-  const rolou = () => { alvo = ler(); perto(alvo); chamar(); };
+  const rolou = () => { alvo = ler(); perto(alvo); if (alvo >= CENAS[2].ini - 1.5) carregarPlanta(); chamar(); };
   const limpar = () => {
     VID.forEach((v) => {
       if (v.ac) v.ac.abort();
       if (v.el) { v.el.pause(); v.el.removeAttribute("src"); v.el.load(); }
       if (v.url) URL.revokeObjectURL(v.url);
     });
+    if (PL.v) { PL.v.pause(); PL.v.removeAttribute("src"); PL.v.load(); }
     telas.forEach(liberar); liberar(capa);
     mo.disconnect(); ro.disconnect();
   };
@@ -767,6 +793,7 @@
     tmx = (e.clientX - b.left) / b.width; tmy = (e.clientY - b.top) / b.height; ultPon = performance.now();
   }, { passive: true });
   addEventListener("pointerdown", () => {
+    if (PL.v && PL.v.getAttribute("src") && !PL.livre) { PL.livre = true; PL.v.play().then(() => { PL.v.pause(); chamar(); }, () => { PL.livre = false; }); }
     VID.forEach((v) => {
       if (!v.el || v.livre) return;
       v.livre = true;
@@ -774,6 +801,16 @@
       if (pr && pr.then) pr.then(() => { v.el.pause(); chamar(); }, () => { v.livre = false; });
     });
   }, { passive: true });
+  if (PL.el) {
+    PL.el.addEventListener("pointerdown", (e) => { if (!PL.solta) return; PL.arr = e.pointerId; PL.x0 = e.clientX; PL.g0 = PL.g; PL.el.setPointerCapture(e.pointerId); });
+    PL.el.addEventListener("pointermove", (e) => { if (e.pointerId === PL.arr) girar(PL.g0 + (e.clientX - PL.x0) / PL.el.offsetWidth); });
+    ["pointerup", "pointercancel"].forEach((n) => PL.el.addEventListener(n, (e) => { if (e.pointerId === PL.arr) PL.arr = -1; }));
+    PL.el.addEventListener("keydown", (e) => {
+      const d = e.key === "ArrowRight" ? 0.05 : e.key === "ArrowLeft" ? -0.05 : 0;
+      if (!d || !PL.solta) return;
+      e.preventDefault(); girar(PL.g + d);
+    });
+  }
   btns.forEach((el, i) => el.addEventListener("click", () => {
     const c = CENAS[i], topo = film.getBoundingClientRect().top + scrollY;
     scrollTo({ top: topo + (c.ini + c.peso * (i ? 0.35 : 0)) * stage.offsetHeight + 1, behavior: QUIETO ? "auto" : "smooth" });
@@ -785,5 +822,6 @@
     .then((m) => { if (!film.isConnected) return; man = m; perto(alvo); rotulo(); });
   medir();
   alvo = atual = ler();
+  if (alvo >= CENAS[2].ini - 1.5) carregarPlanta();
   chamar();
 })();
