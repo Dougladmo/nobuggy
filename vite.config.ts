@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
+import { paginasEstaticas } from './paginas-estaticas';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const ROTAS = new Set(['/api/assistente', '/api/contato', '/api/conversa']);
@@ -37,4 +38,4 @@ const apiLocal = (): Plugin => ({
   },
 });
 
-export default defineConfig({ plugins: [react(), apiLocal()] });
+export default defineConfig({ plugins: [react(), apiLocal(), paginasEstaticas()] });

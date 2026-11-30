@@ -1,12 +1,9 @@
 import Seo from '../components/Seo';
+import { PAGINAS } from '../paginas';
 const TermosDeUsoPage = () => {
   return (
     <main className="w legal">
-      <Seo
-        titulo="Termos de uso · NoBuggy"
-        descricao="Regras de uso do site da NoBuggy e dos serviços digitais que a equipe oferece."
-        caminho="/termos-uso"
-      />
+      <Seo pagina={PAGINAS.termos} />
       <span className="mono">Termos</span>
       <h1>Termos de Uso e Serviço da Nobuggy</h1>
       <div className="legal-texto">

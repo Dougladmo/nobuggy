@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import corpo from '../home/corpo.html?raw';
 import Seo from '../components/Seo';
+import { PAGINAS } from '../paginas';
 import CookieBanner from '../consentimento/CookieBanner';
 import { montarChat } from '../assistente/chat';
 import '../home/home.css';
@@ -16,11 +17,7 @@ const AssistentePage = () => {
 
   return (
     <main className="assistente contact">
-      <Seo
-        titulo="NoBuggy Assistant · NoBuggy"
-        descricao="Converse com o assistente da NoBuggy sobre o seu projeto, veja exemplos e saia com uma faixa de custo e prazo."
-        caminho="/assistente"
-      />
+      <Seo pagina={PAGINAS.assistente} />
       <div dangerouslySetInnerHTML={{ __html: PECAS }} />
       <div className="chat" id="chat">
         <header className="chat-topo vivo">

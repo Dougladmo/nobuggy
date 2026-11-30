@@ -1,0 +1,26 @@
+# NoBuggy
+
+> Estúdio de IA, software e design. Coloca agentes de IA para rodar em processos de empresas, constrói sites, sistemas web, aplicativos e e-commerce, cuida da infraestrutura em cloud e faz virtualização imobiliária em 3D para lançamentos.
+
+A NoBuggy atende empresas no Brasil inteiro. O contato é por contato@nobuggy.com.br, pelo WhatsApp +55 91 98194-1219 ou pelo assistente do site, que dá uma faixa de custo e prazo na hora.
+
+## Serviços
+
+- Consultoria e infraestrutura de IA: diagnóstico de onde a IA dá retorno, agentes e assistentes que conhecem o negócio, automação de fluxos, integração entre sistemas e infraestrutura de IA com custo sob controle.
+- Virtualização imobiliária: maquete e planta em 3D, prédio interativo para escolher a unidade, apartamento para andar em primeira pessoa, tour 360° e filme de lançamento feito com IA.
+- Sites e sistemas web, aplicativos mobile (iOS e Android), e-commerce, design e branding.
+- Infraestrutura em cloud, serviços de dados, suporte e manutenção.
+
+## Resultados em projetos reais
+
+- Implantação de ERP de 3 meses para 1; tarefas críticas de 480 horas para cerca de 22 horas.
+- Custo de IA numa solução de ERP de US$ 1.100 para US$ 210 por mês.
+- Leitura de documentos com RAG de 2 horas para 25 minutos.
+- Infraestrutura de uma startup de R$ 11 mil para R$ 4 mil por mês.
+- Atendimento com agentes de IA: 500 contatos atendidos, cerca de 100 viraram clientes.
+
+## Páginas
+
+- [Home](https://nobuggy.com.br/): serviços, equipe, resultados e contato.
+- [Política de privacidade](https://nobuggy.com.br/politica-privacidade)
+- [Termos de uso](https://nobuggy.com.br/termos-uso)

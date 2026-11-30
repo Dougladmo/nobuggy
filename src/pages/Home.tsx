@@ -6,6 +6,7 @@ import filmeUrl from '../home/filme.js?url';
 import figurasUrl from '../home/figuras.js?url';
 import resultadosUrl from '../home/resultados.js?url';
 import Seo from '../components/Seo';
+import { PAGINAS } from '../paginas';
 import { enviarContato, iniciarModo, montarChat } from '../assistente/chat';
 import { ASSISTENTE_LIGADO } from '../assistente/ligado';
 import '../home/home.css';
@@ -121,11 +122,7 @@ const Home = () => {
 
   return (
     <>
-      <Seo
-        titulo="NoBuggy · Estúdio de IA, software e design"
-        descricao="Estúdio de IA, software e design. Agentes de IA, sistemas web, apps, infraestrutura em cloud e virtualização imobiliária, do processo travado ao sistema em produção."
-        caminho="/"
-      />
+      <Seo pagina={PAGINAS.home} />
       <div dangerouslySetInnerHTML={{ __html: corpo }} />
     </>
   );

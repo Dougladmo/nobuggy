@@ -1,15 +1,12 @@
 import { EMPRESA } from '../empresa';
 import Seo from '../components/Seo';
+import { PAGINAS } from '../paginas';
 import { abrirPreferencias } from '../consentimento/store';
 
 const PoliticasPrivacidadePage = () => {
   return (
     <main className="w legal">
-      <Seo
-        titulo="Política de privacidade · NoBuggy"
-        descricao="Como a NoBuggy coleta, usa e protege as informações de quem visita o site e fala com a equipe, e como funcionam os cookies."
-        caminho="/politica-privacidade"
-      />
+      <Seo pagina={PAGINAS.privacidade} />
       <span className="mono">Privacidade</span>
       <h1>Política de Privacidade</h1>
       <div className="legal-texto">
@@ -114,6 +111,14 @@ const PoliticasPrivacidadePage = () => {
             IP e sem dados que você não escreveu.
           </li>
           <li>
+            <strong>Google Fonts:</strong> entrega as fontes do site. Ao carregar a página, o seu navegador pede as fontes ao Google, que
+            recebe o seu endereço IP e dados técnicos do navegador. Não há cookie nessa entrega.
+          </li>
+          <li>
+            <strong>jsDelivr:</strong> entrega os desenhos animados da seção de serviços. Também recebe o endereço IP e dados técnicos do
+            navegador ao carregar a página, sem cookie.
+          </li>
+          <li>
             <strong>Upstash:</strong> guarda o contador temporário do controle de abuso, só com o IP embaralhado, e as conversas com o
             assistente pelo prazo abaixo.
           </li>
@@ -161,7 +166,7 @@ const PoliticasPrivacidadePage = () => {
           o aviso de cookies aparece de novo para você escolher.
         </p>
         <p>
-          Última atualização: <strong>29 de novembro de 2026</strong>.
+          Última atualização: <strong>30 de novembro de 2026</strong>.
         </p>
       </div>
     </main>
