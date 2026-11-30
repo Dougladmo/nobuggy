@@ -104,7 +104,7 @@ const PoliticasPrivacidadePage = () => {
             <strong>Cloudflare:</strong> entrega as páginas com mais velocidade e protege o site contra ataques.
           </li>
           <li>
-            <strong>Resend:</strong> leva a mensagem do formulário de contato até o nosso e-mail.
+            <strong>EmailJS:</strong> leva a mensagem do formulário de contato até o nosso e-mail.
           </li>
           <li>
             <strong>Anthropic:</strong> fornece a inteligência artificial do assistente. Recebe a conversa para gerar a resposta, sem o seu

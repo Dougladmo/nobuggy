@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { atender, DIA, enviarPeloResend, REGRAS_CONTATO, type Envio } from '../../api/contato';
+import { atender, DIA, enviarPeloEmailJs, REGRAS_CONTATO, type Envio } from '../../api/contato';
 import { novoIp, pedido } from './apoio';
 
 const MSG = { nome: 'Ana', email: 'ana@exemplo.com', assunto: 'Site', mensagem: 'Quero um site.' };
@@ -60,71 +60,70 @@ describe('POST /api/contato', () => {
   });
 });
 
-describe('limites do contato no plano grátis do Resend', () => {
+describe('limites do contato no plano grátis do EmailJS', () => {
   const total = (nome: string) => REGRAS_CONTATO.find((r) => r.nome === nome);
+  const EMAILS_POR_CONTATO = 2;
 
   it('cada IP envia no máximo 10 por dia', () => {
     expect(total('mail-ip-dia')).toMatchObject({ vezes: 10, ms: DIA });
   });
 
-  it('o site inteiro fica abaixo dos 100 por dia grátis', () => {
-    expect(total('mail-todos-dia')).toMatchObject({ global: true, ms: DIA });
-    expect(total('mail-todos-dia')?.vezes).toBeLessThanOrEqual(50);
+  it('contato e confirmação somados não passam de 180 e-mails por mês, abaixo dos 200 grátis', () => {
+    expect(total('mail-todos-mes')).toMatchObject({ global: true, ms: 30 * DIA });
+    expect((total('mail-todos-mes')?.vezes ?? Infinity) * EMAILS_POR_CONTATO).toBeLessThanOrEqual(180);
   });
 
-  it('o site inteiro fica abaixo dos 3.000 por mês grátis', () => {
-    expect(total('mail-todos-mes')).toMatchObject({ global: true, ms: 30 * DIA });
-    expect(total('mail-todos-mes')?.vezes).toBeLessThanOrEqual(1500);
+  it('o site inteiro não gasta a cota do mês num dia só', () => {
+    expect(total('mail-todos-dia')).toMatchObject({ global: true, ms: DIA });
+    expect((total('mail-todos-dia')?.vezes ?? Infinity) * EMAILS_POR_CONTATO).toBeLessThanOrEqual(20);
   });
 });
 
-describe('envio pelo Resend', () => {
+describe('envio pelo EmailJS', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
 
-  const resposta = (ok: boolean) => vi.fn(async () => new Response('{}', { status: ok ? 200 : 422 }));
+  const resposta = (...oks: boolean[]) => {
+    const fila = [...oks];
+    return vi.fn(async () => new Response('OK', { status: (fila.shift() ?? true) ? 200 : 400 }));
+  };
+  const corpos = (chamada: ReturnType<typeof resposta>) =>
+    chamada.mock.calls.map((c) => JSON.parse(String((c as unknown as [string, RequestInit])[1].body)));
 
-  it('manda texto puro para a caixa da NoBuggy com responder-para de quem escreveu', async () => {
-    vi.stubEnv('RESEND_API_KEY', 're_teste');
-    const chamada = resposta(true);
+  it('manda o aviso para a equipe e depois a confirmação para quem escreveu', async () => {
+    vi.stubEnv('EMAILJS_PUBLIC_KEY', 'pub');
+    vi.stubEnv('EMAILJS_PRIVATE_KEY', 'priv');
+    vi.stubEnv('EMAILJS_TEMPLATE_ID', 'template_equipe');
+    vi.stubEnv('EMAILJS_TEMPLATE_CONFIRMACAO_ID', 'template_confirmacao');
+    const chamada = resposta(true, true);
     vi.stubGlobal('fetch', chamada);
-    expect(await enviarPeloResend(MSG)).toBe(true);
-    const [url, opcoes] = chamada.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://api.resend.com/emails');
-    expect(new Headers(opcoes.headers).get('authorization')).toBe('Bearer re_teste');
-    expect(JSON.parse(String(opcoes.body))).toEqual({
-      from: 'Site NoBuggy <site@nobuggy.com.br>',
-      to: ['contato@nobuggy.com.br'],
-      reply_to: 'ana@exemplo.com',
-      subject: 'Contato pelo site: Site',
-      text: 'Nome: Ana\nE-mail: ana@exemplo.com\nAssunto: Site\n\nQuero um site.',
-    });
+    expect(await enviarPeloEmailJs(MSG)).toBe(true);
+    const [equipe, confirmacao] = corpos(chamada);
+    expect(equipe).toMatchObject({ template_id: 'template_equipe', user_id: 'pub', accessToken: 'priv', template_params: MSG });
+    expect(confirmacao).toMatchObject({ template_id: 'template_confirmacao', template_params: MSG });
   });
 
-  it('usa remetente e destino das envs quando existem', async () => {
-    vi.stubEnv('RESEND_API_KEY', 're_teste');
-    vi.stubEnv('CONTATO_DE', 'onboarding@resend.dev');
-    vi.stubEnv('CONTATO_PARA', 'caixa@exemplo.com');
+  it('sem template de confirmação manda só o aviso para a equipe', async () => {
+    vi.stubEnv('EMAILJS_TEMPLATE_CONFIRMACAO_ID', '');
     const chamada = resposta(true);
     vi.stubGlobal('fetch', chamada);
-    await enviarPeloResend({ ...MSG, assunto: '' });
-    const corpo = JSON.parse(String((chamada.mock.calls[0] as unknown as [string, RequestInit])[1].body));
-    expect(corpo).toMatchObject({ from: 'onboarding@resend.dev', to: ['caixa@exemplo.com'], subject: 'Contato pelo site: Ana' });
+    expect(await enviarPeloEmailJs(MSG)).toBe(true);
+    expect(chamada).toHaveBeenCalledTimes(1);
   });
 
-  it('sem chave não chama o Resend e falha', async () => {
-    vi.stubEnv('RESEND_API_KEY', '');
-    const chamada = resposta(true);
+  it('se o aviso para a equipe falha, não confirma nada para quem escreveu', async () => {
+    vi.stubEnv('EMAILJS_TEMPLATE_CONFIRMACAO_ID', 'template_confirmacao');
+    const chamada = resposta(false);
     vi.stubGlobal('fetch', chamada);
-    expect(await enviarPeloResend(MSG)).toBe(false);
-    expect(chamada).not.toHaveBeenCalled();
+    expect(await enviarPeloEmailJs(MSG)).toBe(false);
+    expect(chamada).toHaveBeenCalledTimes(1);
   });
 
-  it('recusa do Resend vira falha', async () => {
-    vi.stubEnv('RESEND_API_KEY', 're_teste');
-    vi.stubGlobal('fetch', resposta(false));
-    expect(await enviarPeloResend(MSG)).toBe(false);
+  it('falha só na confirmação não derruba o contato, que já chegou na equipe', async () => {
+    vi.stubEnv('EMAILJS_TEMPLATE_CONFIRMACAO_ID', 'template_confirmacao');
+    vi.stubGlobal('fetch', resposta(true, false));
+    expect(await enviarPeloEmailJs(MSG)).toBe(true);
   });
 });
