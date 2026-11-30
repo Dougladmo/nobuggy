@@ -1,17 +1,15 @@
 import { Outlet } from 'react-router-dom';
 import Header from './components/Header';
-import CustomCursor from './components/CustomCursor';
 import Footer from './components/Footer';
+import CookieBanner from './consentimento/CookieBanner';
 
-const App = () => {
-  return (
-    <>
-      <CustomCursor />
-      <Header />
-      <Outlet />
-      <Footer />
-    </>
-  );
-};
+const App = () => (
+  <>
+    <Header />
+    <Outlet />
+    <Footer />
+    <CookieBanner />
+  </>
+);
 
 export default App;

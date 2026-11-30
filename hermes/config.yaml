@@ -1,0 +1,22 @@
+model:
+  default: "anthropic/claude-haiku-5.5"
+  provider: "openrouter"
+  base_url: "https://openrouter.ai/api/v1"
+
+agent:
+  max_turns: 4
+  reasoning_effort: "low"
+  disabled_toolsets: [bot_room, browser, catalog, clarify, code_execution, coding, computer_use, connections, cronjob, debugging, delegation, desktop_ui, discord, discord_admin, feishu_doc, feishu_drive, file, image_gen, kanban, memory, onboarding, project, safe, search, session_search, skills, terminal, todo, tts, video, video_gen, vision, web, x_search]
+
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+
+platform_toolsets:
+  api_server: []
+  whatsapp: []
+
+dashboard:
+  public_url: "https://nobuggy-hermes-painel.sow6zh.easypanel.host"
+  trusted_proxies:
+    - "10.11.0.0/16"

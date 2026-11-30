@@ -1,0 +1,44 @@
+http:
+  routers:
+    https-nobuggy-hermes:
+      rule: "Host(`nobuggy-hermes.sow6zh.easypanel.host`) && (Path(`/v1/chat/completions`) || Path(`/health`))"
+      priority: 1000
+      service: nobuggy-hermes
+      middlewares: [nobuggy-hermes-ritmo]
+      entryPoints: [https]
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: nobuggy-hermes.sow6zh.easypanel.host
+    https-nobuggy-hermes-painel:
+      rule: "Host(`nobuggy-hermes-painel.sow6zh.easypanel.host`)"
+      priority: 1000
+      service: nobuggy-hermes-painel
+      middlewares: [nobuggy-hermes-porta, nobuggy-hermes-ritmo]
+      entryPoints: [https]
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: nobuggy-hermes-painel.sow6zh.easypanel.host
+  middlewares:
+    nobuggy-hermes-porta:
+      basicAuth:
+        realm: "NoBuggy Hermes"
+        users:
+          - "__USUARIO_PAINEL__"
+    nobuggy-hermes-ritmo:
+      rateLimit:
+        average: 5
+        period: 1s
+        burst: 20
+  services:
+    nobuggy-hermes:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://nobuggy-hermes:8642/"
+    nobuggy-hermes-painel:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://nobuggy-hermes:9119/"
