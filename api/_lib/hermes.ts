@@ -36,7 +36,7 @@ const lerChamada = async (r: Response): Promise<Chamada> => {
 export const criarMotor = (ambiente: NodeJS.ProcessEnv = process.env, buscar: typeof fetch = fetch): Motor | null => {
   const url = ambiente.HERMES_URL;
   const chave = ambiente.HERMES_KEY;
-  if (!url || !chave) return null;
+  if (ambiente.ASSISTENTE !== 'ligado' || !url || !chave) return null;
   return (turnos) =>
     buscar(new URL('/v1/chat/completions', url), {
       method: 'POST',

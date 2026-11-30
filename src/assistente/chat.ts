@@ -451,7 +451,9 @@ export const montarChat = (completo: boolean) => {
     .then(liberar);
 };
 
-export const iniciarModo = () => {
+const SO_MENSAGEM = 'Mande uma mensagem direto para a equipe. A gente responde em até um dia útil.';
+
+export const iniciarModo = (ligado: boolean) => {
   const modo = document.getElementById('modo');
   if (!modo) return;
   const partes = ['b-chat', 'b-email', 'chat', 'sobre-bot', 'f', 'lado-email'].map((id) => document.getElementById(id));
@@ -468,4 +470,9 @@ export const iniciarModo = () => {
   };
   bChat.onclick = () => trocar('chat');
   bEmail.onclick = () => trocar('email');
+  if (ligado) return;
+  trocar('email');
+  modo.hidden = true;
+  const lede = modo.parentElement?.querySelector('.lede');
+  if (lede) lede.textContent = SO_MENSAGEM;
 };

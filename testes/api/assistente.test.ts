@@ -33,7 +33,7 @@ const mensagem = (texto: string) => ({
   choices: [{ index: 0, message: { role: 'assistant', content: texto }, finish_reason: 'stop' }],
 });
 
-const HERMES = { HERMES_URL: 'https://hermes.teste', HERMES_KEY: 'chave-teste' };
+const HERMES = { ASSISTENTE: 'ligado', HERMES_URL: 'https://hermes.teste', HERMES_KEY: 'chave-teste' };
 
 const clienteFalso = (status: number, corpo: object) => {
   const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(JSON.stringify(corpo), { status, headers: { 'content-type': 'application/json' } }));
@@ -119,8 +119,20 @@ describe('POST /api/assistente', () => {
   });
 
   it('sem endereço ou chave do Hermes o motor nem é criado', () => {
-    expect(criarMotor({ HERMES_URL: 'https://hermes.teste' })).toBeNull();
-    expect(criarMotor({ HERMES_KEY: 'x' })).toBeNull();
+    expect(criarMotor({ ASSISTENTE: 'ligado', HERMES_URL: 'https://hermes.teste' })).toBeNull();
+    expect(criarMotor({ ASSISTENTE: 'ligado', HERMES_KEY: 'x' })).toBeNull();
+  });
+
+  it('com a chave ASSISTENTE desligada o motor não é criado mesmo com Hermes configurado', () => {
+    expect(criarMotor({ HERMES_URL: 'https://hermes.teste', HERMES_KEY: 'x' })).toBeNull();
+    expect(criarMotor({ ASSISTENTE: 'desligado', HERMES_URL: 'https://hermes.teste', HERMES_KEY: 'x' })).toBeNull();
+  });
+
+  it('assistente desligado responde 503 sem gastar o limite do IP', async () => {
+    const ip = novoIp();
+    for (let i = 0; i < 21; i++) expect((await atender(pedido(conversa(), { ip }), null)).status).toBe(503);
+    const r = await atender(pedido(conversa(), { ip }), null);
+    expect(await r.json()).toEqual({ erro: 'indisponivel' });
   });
 
   it('JSON da IA fora do formato vira 502', async () => {

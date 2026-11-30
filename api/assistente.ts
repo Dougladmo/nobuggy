@@ -60,6 +60,7 @@ export const atender = async (
 ) => {
   const leitura = await lerPedido(request, 128_000);
   if (!leitura.ok) return leitura.resposta;
+  if (!motor) return responder(503, { erro: 'indisponivel' });
   const pedido = Conversa.safeParse(leitura.dados);
   if (!pedido.success) return responder(400, { erro: 'conversa' });
   const { turnos, sessao, site } = pedido.data;
@@ -72,7 +73,6 @@ export const atender = async (
   if (naConversa.tipo === 'cheio') return responder(429, { erro: 'conversa-longa' });
   const semServico = recusaDoLimite(naConversa);
   if (semServico) return semServico;
-  if (!motor) return responder(503, { erro: 'indisponivel' });
   const chamada = await motor(turnos);
   if (!chamada.ok) return responder(chamada.status === 429 || chamada.status >= 500 ? 503 : 502, { erro: 'ia' });
   if (!chamada.resposta) return responder(502, { erro: 'ia' });

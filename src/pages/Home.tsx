@@ -5,6 +5,7 @@ import filmeUrl from '../home/filme.js?url';
 import figurasUrl from '../home/figuras.js?url';
 import Seo from '../components/Seo';
 import { enviarContato, iniciarModo, montarChat } from '../assistente/chat';
+import { ASSISTENTE_LIGADO } from '../assistente/ligado';
 import '../home/home.css';
 
 const SCRIPTS = [
@@ -90,8 +91,8 @@ const iniciar = () => {
     if (module) s.type = 'module';
     document.body.appendChild(s);
   });
-  iniciarModo();
-  montarChat(false);
+  iniciarModo(ASSISTENTE_LIGADO);
+  if (ASSISTENTE_LIGADO) montarChat(false);
   const form = document.getElementById('f');
   const saida = document.getElementById('out');
   const visual = document.getElementById('cv');
