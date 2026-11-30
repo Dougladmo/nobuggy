@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anonimizar, contadorNoRedis, criarLimite, ipDe } from '../../api/_lib/limite';
-import { origemPermitida } from '../../api/_lib/http';
+import { anonimizar, contadorNoRedis, criarLimite, ipDe } from '../../src/servidor/limite';
 
 describe('limite por IP', () => {
   it('libera até o limite e depois devolve quanto tempo esperar', async () => {
@@ -39,9 +38,8 @@ describe('limite por IP', () => {
   });
 
   it('lê o IP do Cloudflare antes do da Vercel', () => {
-    const r = new Request('http://x', { headers: { 'cf-connecting-ip': '1.2.3.4', 'x-real-ip': '9.9.9.9' } });
-    expect(ipDe(r)).toBe('1.2.3.4');
-    expect(ipDe(new Request('http://x', { headers: { 'x-forwarded-for': '5.6.7.8, 10.0.0.1' } }))).toBe('5.6.7.8');
+    expect(ipDe(new Headers({ 'cf-connecting-ip': '1.2.3.4', 'x-real-ip': '9.9.9.9' }))).toBe('1.2.3.4');
+    expect(ipDe(new Headers({ 'x-forwarded-for': '5.6.7.8, 10.0.0.1' }))).toBe('5.6.7.8');
   });
 });
 
@@ -66,20 +64,5 @@ describe('contador no Redis', () => {
     expect(terceiro.success).toBe(false);
     expect(terceiro.reset).toBeGreaterThan(Date.now());
     expect((await contar('b')).success).toBe(true);
-  });
-});
-
-describe('origem', () => {
-  it('aceita o domínio e a URL da Vercel, recusa o resto', () => {
-    expect(origemPermitida('https://nobuggy.com.br', {})).toBe(true);
-    expect(origemPermitida('https://www.nobuggy.com.br', {})).toBe(true);
-    expect(origemPermitida('https://previa-x.vercel.app', { VERCEL_URL: 'previa-x.vercel.app' })).toBe(true);
-    expect(origemPermitida('https://golpe.com', {})).toBe(false);
-    expect(origemPermitida(null, {})).toBe(false);
-  });
-
-  it('localhost só fora de produção', () => {
-    expect(origemPermitida('http://localhost:5180', {})).toBe(true);
-    expect(origemPermitida('http://localhost:5180', { VERCEL_ENV: 'production' })).toBe(false);
   });
 });

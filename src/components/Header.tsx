@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { usePathname } from 'next/navigation';
 
 const LINKS = [
   { id: 'servicos', rotulo: 'Serviços' },
@@ -27,9 +29,10 @@ const useSecaoAtiva = (ativo: boolean) => {
 };
 
 const useRolou = () => {
-  const [rolou, setRolou] = useState(() => window.scrollY > 8);
+  const [rolou, setRolou] = useState(false);
   useEffect(() => {
     const medir = () => setRolou(window.scrollY > 8);
+    medir();
     window.addEventListener('scroll', medir, { passive: true });
     return () => window.removeEventListener('scroll', medir);
   }, []);
@@ -37,7 +40,7 @@ const useRolou = () => {
 };
 
 const Header = () => {
-  const { pathname } = useLocation();
+  const pathname = usePathname();
   const secao = useSecaoAtiva(pathname === '/');
   const rolou = useRolou();
   const [aberto, setAberto] = useState(false);

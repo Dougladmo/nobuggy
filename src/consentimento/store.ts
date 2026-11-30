@@ -47,7 +47,9 @@ const assinar = (avisar: () => void) => {
   };
 };
 
-export const useConsentimento = () => useSyncExternalStore(assinar, () => estado);
+const estadoDoServidor: Estado = { escolha: { estatisticas: false, desempenho: false, data: '' }, painel: false };
+
+export const useConsentimento = () => useSyncExternalStore(assinar, () => estado, () => estadoDoServidor);
 
 export const decidir = (estatisticas: boolean, desempenho: boolean) => {
   const escolha = { estatisticas, desempenho, data: new Date().toISOString() };

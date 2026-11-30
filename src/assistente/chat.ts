@@ -1,17 +1,17 @@
 import {
-  Encerramento,
   FORA_DO_TEMA_POR_CONVERSA,
   PERGUNTAS_POR_CONVERSA,
   Resposta,
+  type Encerramento,
   type TurnoGuardado,
-} from '../../api/_lib/formato';
-import { itemDoCatalogo, type ItemDoCatalogo } from '../../api/_lib/catalogo';
+} from '../compartilhado/formato';
+import { itemDoCatalogo, type ItemDoCatalogo } from '../compartilhado/catalogo';
+import { enviarContato, perguntarAoAssistente } from '@/app/acoes';
 import { carregarHistorico, linkDaConversa, novaSessao, sessaoSalva } from './sessao';
-import './assistente.css';
 
 type Estimativa = NonNullable<Resposta['estimativa']>;
 type Rascunho = NonNullable<Resposta['rascunho']>;
-type Dados = { nome: string; email: string; assunto: string; mensagem: string; site?: string };
+type Motivo = 'limite' | 'dados' | 'envio' | 'motor' | Encerramento;
 
 const ZAP = 'https://wa.me/5591981941219';
 const linkZap = (texto: string) => `${ZAP}?text=${encodeURIComponent(texto)}`;
@@ -30,28 +30,10 @@ const botao = (texto: string, classe = 'btn') => {
   return b;
 };
 
-const postar = (caminho: string, corpo: object) =>
-  fetch(caminho, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+const encerra = (motivo: Motivo): motivo is Encerramento => motivo === 'fora-do-tema' || motivo === 'conversa-longa';
 
-export const enviarContato = (dados: Dados) =>
-  postar('/api/contato', dados).then(
-    (r) => r.status,
-    () => 0,
-  );
-
-export const perguntar = (turnos: TurnoGuardado[], sessao: string): Promise<Resposta | Encerramento | number> =>
-  postar('/api/assistente', { turnos, sessao }).then(
-    async (r) => {
-      const corpo: unknown = await r.json().catch(() => null);
-      if (!r.ok) {
-        const fim = Encerramento.safeParse(corpo);
-        return fim.success ? fim.data.erro : r.status;
-      }
-      const lido = Resposta.safeParse(corpo);
-      return lido.success ? lido.data : 502;
-    },
-    () => 0,
-  );
+const perguntar = (turnos: TurnoGuardado[], sessao: string) =>
+  perguntarAoAssistente(turnos, sessao).catch(() => ({ ok: false, motivo: 'motor' }) as const);
 
 const FIM: Record<Encerramento, string> = {
   'fora-do-tema':
@@ -62,9 +44,9 @@ const FIM: Record<Encerramento, string> = {
 
 const restantes = (turnos: TurnoGuardado[]) => PERGUNTAS_POR_CONVERSA - turnos.filter((t) => t.role === 'user').length;
 
-export const avisoDeFalha = (status: number) => {
-  if (status === 429) return 'Recebi muitas mensagens em pouco tempo. Espere alguns minutos ou fale com a equipe por e-mail ou WhatsApp.';
-  if (status === 400) return 'Confira o nome, o e-mail e a mensagem e tente de novo.';
+export const avisoDeFalha = (motivo: Motivo) => {
+  if (motivo === 'limite') return 'Recebi muitas mensagens em pouco tempo. Espere alguns minutos ou fale com a equipe por e-mail ou WhatsApp.';
+  if (motivo === 'dados') return 'Confira o nome, o e-mail e a mensagem e tente de novo.';
   return 'Não consegui responder agora. Tente de novo em instantes ou fale com a equipe por e-mail ou WhatsApp.';
 };
 
@@ -286,11 +268,11 @@ export const montarChat = (completo: boolean) => {
       ok.disabled = true;
       ok.textContent = 'Enviando...';
       humor('pensando', true);
-      const status = await enviarContato({ nome: nome.i.value, email: email.i.value, assunto: assunto.i.value, mensagem: corpo.value });
+      const envio = await enviarContato({ nome: nome.i.value, email: email.i.value, assunto: assunto.i.value, mensagem: corpo.value }).catch(() => ({ ok: false, motivo: 'envio' }) as const);
       humor('pensando', false);
       ok.disabled = false;
       ok.textContent = 'Pode enviar';
-      if (status !== 200) return falar(avisoDeFalha(status));
+      if (!envio.ok) return falar(avisoDeFalha(envio.motivo));
       travar('✓ Enviado para a equipe');
       momento('feliz', 1400);
       falar('Pronto, mandei! A equipe responde em até um dia útil no seu e-mail. Se quiser, sigo tirando dúvidas por aqui.');
@@ -377,17 +359,17 @@ export const montarChat = (completo: boolean) => {
     const parar = pensar();
     const r = await perguntar(turnos.slice(-19), sessao);
     parar();
-    if (typeof r === 'string') {
+    if (!r.ok && encerra(r.motivo)) {
       turnos.pop();
-      encerrar(r);
+      encerrar(r.motivo);
       return;
     }
-    if (typeof r === 'number') {
-      turnos.pop();
-      falar(avisoDeFalha(r));
+    if (r.ok) {
+      turnos.push({ role: 'assistant', content: JSON.stringify(r.resposta) });
+      mostrar(r.resposta);
     } else {
-      turnos.push({ role: 'assistant', content: JSON.stringify(r) });
-      mostrar(r);
+      turnos.pop();
+      falar(avisoDeFalha(r.motivo));
     }
     contar();
     liberar();
